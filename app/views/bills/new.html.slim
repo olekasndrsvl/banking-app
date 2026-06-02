@@ -1,0 +1,13 @@
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title")
+          = link_to t(".back"), bills_path, class: "btn btn-outline-secondary rounded-3"
+
+    .row.justify-content-center
+      .col-12.col-lg-8
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            = render "form", bill: @bill, submit_text: t(".submit")

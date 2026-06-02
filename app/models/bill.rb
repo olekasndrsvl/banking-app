@@ -8,6 +8,10 @@ class Bill < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
 
+  def human_status
+    I18n.t("activerecord.bill.statuses.#{status}")
+  end
+
   def payable_by?(user)
     user.present? && payer_id == user.id && status == "issued"
   end

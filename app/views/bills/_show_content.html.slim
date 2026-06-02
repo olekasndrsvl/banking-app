@@ -1,0 +1,47 @@
+﻿.card.shadow-sm.border-0.rounded-4
+  .card-body.p-4.p-md-5
+    .d-flex.justify-content-between.align-items-center.mb-4
+      h3.h4.fw-bold.mb-0= t("bills.show.details")
+      span.badge.bg-light.text-dark= bill.human_status
+
+    .row.g-4
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("bills.show.issuer")
+        p.fw-semibold.mb-0= bill.issuer.email
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("bills.show.payer")
+        p.fw-semibold.mb-0= bill.payer.email
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("bills.show.amount")
+        h4.fw-bold.mb-0= number_to_currency(bill.amount, unit: t("currency.unit"))
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("bills.show.destination_account")
+        p.fw-semibold.mb-0= bill.destination_account.account_number
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("bills.show.issued_at")
+        p.fw-semibold.mb-0= bill.issued_at.present? ? l(bill.issued_at, format: :short) : t("bills.show.not_set")
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("bills.show.due_date")
+        p.fw-semibold.mb-0 class=("text-danger" if bill.overdue?)
+          = bill.due_date.present? ? l(bill.due_date, format: :short) : t("bills.show.not_set")
+
+      - if bill.paid_at.present?
+        .col-12.col-md-6
+          p.text-muted.mb-1= t("bills.show.paid_at")
+          p.fw-semibold.mb-0= l(bill.paid_at, format: :short)
+
+      .col-12
+        p.text-muted.mb-1= t("bills.show.description")
+        p.fw-semibold.mb-0= bill.description.presence || t("bills.show.without_description")
+
+    .d-flex.flex-column.flex-sm-row.gap-2.mt-4
+      - if bill.payable_by?(viewer)
+        = link_to t("bills.show.pay"), payment_bill_path(bill), class: "btn btn-success rounded-3 flex-fill", data: { turbo_frame: "_top" }
+      - if bill.editable_by?(viewer)
+        = link_to t("bills.show.edit"), edit_bill_path(bill), class: "btn btn-outline-primary rounded-3 flex-fill", data: { turbo_frame: "_top" }
+      = link_to t("bills.show.back"), bills_path, class: "btn btn-outline-secondary rounded-3 flex-fill", data: { turbo_frame: "_top" }

@@ -1,0 +1,13 @@
+= turbo_stream_from current_user, :bills
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title", id: @bill.id)
+          = link_to t(".back"), bills_path, class: "btn btn-outline-secondary rounded-3"
+
+    .row.justify-content-center
+      .col-12.col-lg-8
+        div id=dom_id(@bill, :show)
+          = render "bills/show_content", bill: @bill, viewer: current_user

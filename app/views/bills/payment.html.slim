@@ -1,0 +1,63 @@
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title", id: @bill.id)
+          = link_to t(".back"), bill_path(@bill), class: "btn btn-outline-secondary rounded-3"
+
+    .row.justify-content-center
+      .col-12.col-lg-8
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            .d-flex.justify-content-between.align-items-center.mb-4
+              h3.h4.fw-bold.mb-0= t(".details")
+              span.badge.bg-light.text-dark= @bill.human_status
+
+            .row.g-4
+              .col-12.col-md-6
+                p.text-muted.mb-1= t(".issuer")
+                p.fw-semibold.mb-0= @bill.issuer.email
+
+              .col-12.col-md-6
+                p.text-muted.mb-1= t(".payer")
+                p.fw-semibold.mb-0= @bill.payer.email
+
+              .col-12.col-md-6
+                p.text-muted.mb-1= t(".destination_account")
+                p.fw-semibold.mb-0= @bill.destination_account.account_number
+
+              .col-12.col-md-6
+                p.text-muted.mb-1= t(".amount")
+                h4.fw-bold.mb-0= number_to_currency(@bill.amount, unit: t("currency.unit"))
+
+              .col-12.col-md-6
+                p.text-muted.mb-1= t(".due_date")
+                p.fw-semibold.mb-0 class=("text-danger" if @bill.overdue?)
+                  = @bill.due_date.present? ? l(@bill.due_date, format: :short) : t(".not_set")
+
+              .col-12
+                p.text-muted.mb-1= t(".description")
+                p.fw-semibold.mb-0= @bill.description.presence || t(".without_description")
+
+            hr.my-4
+
+            h3.h5.fw-bold.mb-3= t(".payment_source")
+
+            - if @source_accounts.any?
+              - account_options = @source_accounts.map { |account| [t(".source_account_option", number: account.account_number, balance: number_to_currency(account.balance, unit: t("currency.unit"))), account.id] }
+              = form_with url: pay_bill_path(@bill), method: :post, local: true do |f|
+                .mb-4
+                  = f.label :source_account_id, t(".source_account"), class: "form-label fw-semibold"
+                  = f.select :source_account_id,
+                          account_options,
+                          { include_blank: t(".source_account_blank") },
+                          class: "form-select form-select-lg rounded-3"
+
+                .d-flex.flex-column.flex-sm-row.gap-2
+                  = f.submit t(".submit"), class: "btn btn-success rounded-3 flex-fill"
+                  = link_to t(".back"), bill_path(@bill), class: "btn btn-outline-secondary rounded-3 flex-fill"
+            - else
+              .text-center.py-4
+                p.text-muted.mb-3= t(".no_source_accounts")
+                = link_to t(".back"), bill_path(@bill), class: "btn btn-outline-secondary rounded-3"

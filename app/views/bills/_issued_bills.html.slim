@@ -1,0 +1,11 @@
+- viewer = local_assigns.fetch(:viewer) { current_user }
+
+- if issued_bills.any?
+  .row.g-3
+    - issued_bills.each do |bill|
+      .col-12
+        = turbo_frame_tag dom_id(bill) do
+          = render "bills/bill_card", bill: bill, viewer: viewer
+- else
+  .text-center.py-5
+    p.text-muted.mb-0= t("bills.index.issued_empty")

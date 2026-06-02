@@ -1,0 +1,53 @@
+- destination_account_options = @destination_accounts.map { |account| [t(".destination_account_option", number: account.account_number, balance: number_to_currency(account.balance, unit: t("currency.unit"))), account.id] }
+- payer_account_number = params.dig(:bill, :payer_account_number).presence || @payer_account_number
+
+= form_with model: bill, local: true do |f|
+  - if bill.errors.any?
+    .alert.alert-danger.rounded-3.mb-4
+      p.fw-semibold.mb-2= t(".errors_title")
+      ul.mb-0
+        - bill.errors.full_messages.each do |message|
+          li= message
+
+  .row.g-4
+    .col-12
+      = label_tag "bill_payer_account_number", t(".payer_account_number"), class: "form-label fw-semibold"
+      = text_field_tag "bill[payer_account_number]",
+              payer_account_number,
+              class: "form-control form-control-lg rounded-3",
+              placeholder: t(".payer_account_number_placeholder")
+
+    .col-12
+      = f.label :destination_account_id, t(".destination_account"), class: "form-label fw-semibold"
+      = f.select :destination_account_id,
+              destination_account_options,
+              { include_blank: t(".destination_account_blank") },
+              class: "form-select form-select-lg rounded-3"
+
+    .col-12.col-md-6
+      = f.label :amount, t(".amount"), class: "form-label fw-semibold"
+      = f.number_field :amount,
+              step: "0.01",
+              min: "0.01",
+              class: "form-control form-control-lg rounded-3",
+              placeholder: t(".amount_placeholder")
+
+    .col-12.col-md-6
+      = f.label :due_date, t(".due_date"), class: "form-label fw-semibold"
+      = f.datetime_local_field :due_date, class: "form-control form-control-lg rounded-3"
+
+    .col-12
+      = f.label :description, t(".description"), class: "form-label fw-semibold"
+      = f.text_area :description,
+              rows: 4,
+              class: "form-control rounded-3",
+              placeholder: t(".description_placeholder")
+
+  .d-flex.flex-column.flex-sm-row.gap-2.mt-4
+    = f.submit submit_text,
+            class: "btn btn-primary rounded-3 flex-fill",
+            disabled: @destination_accounts.empty?
+    = link_to t(".cancel"), bills_path, class: "btn btn-outline-secondary rounded-3 flex-fill"
+
+  - if @destination_accounts.empty?
+    p.text-muted.small.mt-3.mb-0= t(".no_destination_accounts")

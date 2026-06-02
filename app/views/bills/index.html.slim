@@ -1,0 +1,24 @@
+﻿= turbo_stream_from current_user, :bills
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title")
+          = link_to t(".new_bill"), new_bill_path, class: "btn btn-primary rounded-3"
+
+    .row.g-4
+      .col-12.col-lg-6
+        .card.shadow-sm.border-0.rounded-4.h-100
+          .card-body.p-4.p-md-5
+            h3.h4.fw-bold.mb-4= t(".issued_by_me")
+            = turbo_frame_tag "issued_bills" do
+              = render "issued_bills", issued_bills: @issued_bills, viewer: current_user
+
+      .col-12.col-lg-6
+        .card.shadow-sm.border-0.rounded-4.h-100
+          .card-body.p-4.p-md-5
+            h3.h4.fw-bold.mb-4= t(".issued_to_me")
+            = turbo_frame_tag "received_bills" do
+              = render "received_bills", received_bills: @received_bills, viewer: current_user
+
