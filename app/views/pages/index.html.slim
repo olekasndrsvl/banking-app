@@ -1,0 +1,45 @@
+.bg-light.min-vh-100
+  section.container.py-5
+    .row.align-items-center.g-5.py-lg-5
+      .col-12.col-lg-7
+        p.text-primary.fw-semibold.text-uppercase.small.mb-3= t("app.brand")
+        h1.display-5.fw-bold.mb-4= t(".hero.title")
+        p.lead.text-muted.mb-4
+          = t(".hero.description")
+        .d-flex.flex-wrap.gap-3
+          - if user_signed_in?
+            = link_to t(".actions.accounts"), bank_accounts_path, class: "btn btn-primary btn-lg rounded-3"
+          - else
+            = link_to t(".actions.sign_up"), sign_up_path, class: "btn btn-primary btn-lg rounded-3"
+            = link_to t(".actions.sign_in"), new_session_path, class: "btn btn-outline-primary btn-lg rounded-3"
+
+      .col-12.col-lg-5
+        .bg-white.rounded-4.shadow-sm.border.p-4
+          .d-flex.justify-content-between.align-items-start.border-bottom.pb-3.mb-3
+            div
+              p.text-muted.small.mb-1= t(".summary.balance")
+              p.h2.fw-bold.mb-0= t(".summary.balance_value")
+            span.badge.text-bg-success.rounded-pill= t(".summary.status")
+          .d-grid.gap-3
+            .d-flex.justify-content-between.align-items-center
+              span= t(".summary.debit_account")
+              strong= t(".summary.debit_balance")
+            .d-flex.justify-content-between.align-items-center
+              span= t(".summary.savings_account")
+              strong= t(".summary.savings_balance")
+            .d-flex.justify-content-between.align-items-center
+              span= t(".summary.last_operation")
+              strong= t(".summary.last_operation_value")
+
+  section.bg-white.border-top
+    .container.py-5
+      .row.g-4
+        .col-12.col-md-4
+          h2.h5.fw-bold= t(".features.accounts.title")
+          p.text-muted.mb-0= t(".features.accounts.description")
+        .col-12.col-md-4
+          h2.h5.fw-bold= t(".features.bills.title")
+          p.text-muted.mb-0= t(".features.bills.description")
+        .col-12.col-md-4
+          h2.h5.fw-bold= t(".features.exports.title")
+          p.text-muted.mb-0= t(".features.exports.description")

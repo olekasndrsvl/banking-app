@@ -1,0 +1,478 @@
+ru:
+  app:
+    title: "FPI bank"
+    brand: "MyBank"
+
+  accessibility:
+    close: "Закрыть"
+
+  currency:
+    code: "RUB"
+    unit: "₽"
+
+  time:
+    formats:
+      short: "%d.%m.%Y %H:%M"
+
+  views:
+    pagination:
+      aria_label: "Навигация по страницам"
+      first: "Первая"
+      last: "Последняя"
+      previous: "Назад"
+      next: "Вперед"
+      truncate: "..."
+
+  layouts:
+    application:
+      nav:
+        home: "Главная"
+        bills: "Счета на оплату"
+        files: "Ваши файлы"
+        profile: "Профиль"
+      actions:
+        sign_out: "Выйти"
+        sign_in: "Войти"
+        sign_up: "Регистрация"
+
+  pages:
+    index:
+      hero:
+        title: "Банк для счетов, переводов и платежей"
+        description: "Управляйте банковскими счетами, переводите деньги, оплачивайте счета и формируйте CSV-выгрузки операций в одном интерфейсе."
+      actions:
+        accounts: "Перейти к счетам"
+        sign_up: "Создать аккаунт"
+        sign_in: "Войти"
+      summary:
+        balance: "Суммарный баланс"
+        balance_value: "128 450 ₽"
+        status: "Активно"
+        debit_account: "Дебетовый счет"
+        debit_balance: "82 100 ₽"
+        savings_account: "Накопительный счет"
+        savings_balance: "46 350 ₽"
+        last_operation: "Последняя операция"
+        last_operation_value: "Перевод"
+      features:
+        accounts:
+          title: "Счета"
+          description: "Открывайте счета, смотрите баланс и историю операций."
+        bills:
+          title: "Платежи"
+          description: "Выставляйте счета на оплату и оплачивайте входящие счета."
+        exports:
+          title: "Выгрузки"
+          description: "Формируйте CSV-отчеты по операциям и скачивайте готовые файлы."
+
+  sessions:
+    new:
+      title: "Вход"
+      subtitle: "Войдите в свой аккаунт"
+      email_placeholder: "name@example.com"
+      password_placeholder: "Введите пароль"
+      submit: "Войти"
+      no_account: "Нет аккаунта?"
+      sign_up: "Зарегистрироваться"
+    create:
+      invalid_credentials: "Неверный Email или пароль!"
+      inactive_account: "Аккаунт деактивирован"
+    destroy:
+      logged_out: "Вы вышли из аккаунта!"
+
+  users:
+    new:
+      title: "Регистрация"
+      subtitle: "Создайте аккаунт"
+      placeholders:
+        name: "Иван"
+        phone_number: "+7..."
+        email: "name@example.com"
+        address: "Город, улица"
+        password: "Минимум 6 символов"
+      submit: "Создать аккаунт"
+      already_have_account: "Уже есть аккаунт?"
+      sign_in: "Войти"
+    create:
+      register_success: "Регистрация прошла успешно"
+    show:
+      title: "Профиль"
+      name: "Имя"
+      email: "Email"
+      phone_number: "Телефон"
+      address: "Адрес"
+      status: "Статус"
+      created_at: "Дата регистрации"
+      not_set: "Не указано"
+      edit: "Редактировать"
+      delete: "Удалить"
+      confirm_delete: "Вы точно хотите удалить аккаунт? Внимание данное действие необратимо!"
+      back: "Назад"
+    edit:
+      title: "Редактировать профиль"
+      errors_title: "Проверьте данные профиля"
+      name: "Имя"
+      email: "Email"
+      phone_number: "Телефон"
+      address: "Адрес"
+      password: "Новый пароль"
+      password_confirmation: "Подтверждение пароля"
+      password_placeholder: "Оставьте пустым, если не меняете"
+      password_confirmation_placeholder: "Повторите новый пароль"
+      submit: "Сохранить"
+      cancel: "Отмена"
+      back: "Назад"
+    update:
+      success: "Профиль успешно обновлен"
+
+  bank_accounts:
+    index:
+      title: "Счета"
+      open_account: "Открыть счет"
+      account_title: "Счет #%{number}"
+      account_type: "Тип счета"
+      balance: "Баланс"
+      status: "Статус"
+      details: "Подробнее"
+      empty: "У вас пока нет счетов"
+      open_first_account: "Открыть первый счет"
+    new:
+      title: "Открыть счёт"
+      submit: "Открыть счет"
+    show:
+      title: "Счет #%{number}"
+      account_number: "Номер счета"
+      account_type: "Тип счета"
+      balance: "Баланс"
+      status: "Статус"
+      deposit: "Пополнить"
+      transfer: "Перевести"
+      close_account: "Закрыть счёт"
+      operations_history: "История операций"
+      operations_empty: "По этому счету пока нет операций"
+      incoming_operation: "Пополнение"
+      outgoing_operation: "Списание"
+      operation_counterparty: "Счет %{number}"
+      confirm_close: "Вы уверены, что хотите закрыть счет?"
+      operation_without_description: "Без комментария"
+      all_operations: "Показать ещё"
+    create:
+      account_create_success: "Счет успешно создан!"
+    edit:
+      title: "Пополнить счет №%{number}"
+      balance: "Сумма пополнения"
+      save: "Пополнить"
+      cancel: "Отмена"
+    update:
+      account_update_success: "Счет успешно пополнен"
+      deposit_description: "Пополнение через банкомат"
+    destroy:
+      success: "Счет успешно удален!"
+      balance_must_be_zero: "Баланс должен быть нулевым!"
+
+  operations:
+    bill_payment:
+      description: "Оплата счета №%{number}"
+    directions:
+      incoming: "Входящая"
+      outgoing: "Исходящая"
+    index:
+      title: "Операции по счету %{number}"
+      back: "Назад"
+      filters: "Фильтры"
+      operation_type: "Тип операции"
+      operation_type_all: "Все типы"
+      amount_from: "Сумма от"
+      amount_to: "Сумма до"
+      date_from: "Дата от"
+      date_to: "Дата до"
+      sort: "Сортировка"
+      sort_options:
+        date_desc: "Сначала новые"
+        date_asc: "Сначала старые"
+        amount_desc: "Сумма по убыванию"
+        amount_asc: "Сумма по возрастанию"
+      apply_filters: "Применить"
+      reset_filters: "Сбросить"
+      source_account: "Счет списания"
+      destination_account: "Счет получателя"
+      details: "Подробнее"
+      without_description: "Без комментария"
+      empty: "Операций по этому счету пока нет"
+    show:
+      title: "Операция #%{id}"
+      details: "Детали операции"
+      bank_account: "К счету"
+      back: "Назад"
+      operation_type: "Тип операции"
+      amount: "Сумма"
+      status: "Статус"
+      performed_at: "Дата операции"
+      source_account: "Счет списания"
+      destination_account: "Счет получателя"
+      bill: "Счет на оплату"
+      bill_title: "Счет #%{id}"
+      description: "Комментарий"
+      without_description: "Без комментария"
+    new:
+      title: "Новая операция"
+      source_account: "Счет списания"
+      operation_type: "Тип операции"
+      operation_types:
+        transfer: "Перевод"
+        withdrawal: "Снятие"
+        deposit: "Пополнение"
+      amount: "Сумма"
+      amount_placeholder: "Введите сумму"
+      recipient_type: "Получатель"
+      recipient_types:
+        self: "Между своими счетами"
+        other: "Другому пользователю"
+      transfer_to_self: "Перевод себе"
+      transfer_to_other: "Перевод другому пользователю"
+      target_type: "Способ поиска"
+      target_types:
+        account_number: "По номеру счета"
+        phone_number: "По номеру телефона"
+      target_bank_account: "Выберите свой счет"
+      target_bank_account_blank: "Выберите счет"
+      no_available_accounts: "Нет других счетов для перевода"
+      target_account_number: "Номер счета"
+      target_account_number_placeholder: "Введите номер счета"
+      target_phone_number: "Номер телефона"
+      target_phone_number_placeholder: "+7XXXXXXXXXX"
+      description: "Комментарий"
+      description_placeholder: "Необязательно"
+      submit: "Продолжить"
+      back: "Назад"
+    create:
+      invalid_operation_type: "Некорректный тип операции"
+      success: "Перевод выполнен успешно!"
+      destination_not_found: "Счет получателя не найден"
+      same_account: "Нельзя перевести деньги на тот же счет"
+      withdrawal_success: "Снятие со счета успешно выполнено!"
+
+  operation_exports:
+    index:
+      title: "Ваши файлы"
+      subtitle: "История CSV-выгрузок по операциям"
+      new_export: "Новая выгрузка"
+      period_from: "Дата от"
+      period_to: "Дата до"
+      submit: "Сформировать"
+      empty: "У вас пока нет сформированных файлов"
+    operation_export:
+      created_at: "Запрошен: %{value}"
+      period: "Период"
+      period_range: "%{from} - %{to}"
+      completed_at: "Готовность"
+      not_ready: "Еще формируется"
+      not_set: "Не указано"
+      download: "Скачать CSV"
+      download_unavailable: "Недоступно"
+    create:
+      success: "Файл начал формироваться"
+    show:
+      not_ready: "Файл еще не готов"
+    csv:
+      headers:
+        id: "ID"
+        amount: "Сумма"
+        operation_type: "Тип операции"
+        source_account: "Счет списания"
+        destination_account: "Счет получателя"
+        status: "Статус"
+        performed_at: "Дата операции"
+        description: "Комментарий"
+  bills:
+    index:
+      title: "Счета на оплату"
+      new_bill: "Выставить счет"
+      issued_by_me: "Выставленные мной"
+      issued_to_me: "Выставленные мне"
+      bill_title: "Счет #%{id}"
+      payer: "Плательщик"
+      issuer: "Выставил"
+      amount: "Сумма"
+      due_date: "Срок оплаты"
+      details: "Подробнее"
+      edit: "Редактировать"
+      issued_empty: "Вы пока не выставили ни одного счета"
+      received_empty: "Вам пока не выставили ни одного счета"
+      not_set: "Не указано"
+    bill_card:
+      bill_title: "Счет #%{id}"
+      payer: "Плательщик"
+      issuer: "Выставил"
+      amount: "Сумма"
+      due_date: "Срок оплаты"
+      details: "Подробнее"
+      edit: "Редактировать"
+      not_set: "Не указано"
+    new:
+      title: "Выставить счет"
+      submit: "Выставить счет"
+      back: "Назад"
+    edit:
+      title: "Редактировать счет #%{id}"
+      submit: "Сохранить"
+      revoke: "Отозвать счет"
+      confirm_revoke: "Вы уверены, что хотите отозвать счет?"
+      not_editable: "Оплаченные и отозванные счета нельзя редактировать"
+      back: "Назад"
+    form:
+      errors_title: "Проверьте данные счета"
+      payer_account_number: "Номер счета плательщика"
+      payer_account_number_placeholder: "Введите номер счета"
+      destination_account: "Счет получателя"
+      destination_account_blank: "Выберите счет получателя"
+      destination_account_option: "Счет %{number} - %{balance}"
+      amount: "Сумма"
+      amount_placeholder: "Введите сумму"
+      due_date: "Срок оплаты"
+      description: "Описание"
+      description_placeholder: "Необязательно"
+      cancel: "Отмена"
+      payer_account_not_found: "Счет плательщика не найден"
+      destination_account_not_found: "Счет получателя не найден"
+      same_user: "Нельзя выставить счет самому себе"
+      no_destination_accounts: "У вас нет активных счетов для получения оплаты"
+    create:
+      success: "Счет успешно выставлен"
+    update:
+      success: "Счет успешно обновлен"
+    show:
+      title: "Счет #%{id}"
+      details: "Детали счета"
+      issuer: "Выставил"
+      payer: "Плательщик"
+      amount: "Сумма"
+      destination_account: "Счет получателя"
+      issued_at: "Дата выставления"
+      due_date: "Срок оплаты"
+      paid_at: "Дата оплаты"
+      description: "Описание"
+      without_description: "Без описания"
+      not_set: "Не указано"
+      pay: "Оплатить"
+      edit: "Редактировать"
+      back: "Назад"
+    payment:
+      title: "Оплата счета #%{id}"
+      details: "Детали счета"
+      issuer: "Выставил"
+      payer: "Плательщик"
+      destination_account: "Счет получателя"
+      amount: "Сумма"
+      due_date: "Срок оплаты"
+      description: "Описание"
+      without_description: "Без описания"
+      not_set: "Не указано"
+      payment_source: "Счет списания"
+      source_account: "Выберите счет"
+      source_account_blank: "Выберите счет для оплаты"
+      source_account_option: "Счет %{number} - %{balance}"
+      no_source_accounts: "У вас нет активных счетов для оплаты"
+      source_account_required: "Выберите счет для оплаты"
+      not_payable: "Этот счет нельзя оплатить"
+      submit: "Оплатить"
+      back: "Назад"
+    pay:
+      success: "Счет успешно оплачен"
+    destroy:
+      success: "Счет успешно отозван"
+      not_revocable: "Этот счет нельзя отозвать"
+  authentication:
+    required: "Пожалуйста авторизуйтесь!"
+
+  activerecord:
+    models:
+      user: "Пользователь"
+      operation: "Операция"
+      bank_account: "Счет"
+      operation_export: "Выгрузка операций"
+    attributes:
+      user:
+        name: "Имя"
+        email: "Email"
+        phone_number: "Телефон"
+        address: "Адрес"
+        password: "Пароль"
+        password_confirmation: "Подтверждение пароля"
+      operation:
+        operation_type: "Тип операции"
+        amount: "Сумма"
+        source_account: "Счет списания"
+        destination_account: "Счет получателя"
+        description: "Комментарий"
+        performed_at: "Дата операции"
+        status: "Статус"
+      bank_account:
+        account_number: "Номер счета"
+        account_type: "Тип счета"
+        balance: "Баланс"
+        status: "Статус"
+      operation_export:
+        period_from: "Дата от"
+        period_to: "Дата до"
+        status: "Статус"
+        trigger_type: "Тип запуска"
+        report_type: "Тип отчета"
+    bank_account:
+      statuses:
+        active: "Активный"
+        inactive: "Неактивный"
+      types:
+        debit: "Дебетовый"
+        savings: "Сберегательный"
+    user:
+      statuses:
+        active: "Активный"
+        inactive: "Неактивный"
+    operation:
+      types:
+        transfer: "Перевод"
+        withdrawal: "Снятие"
+        deposit: "Пополнение"
+        bill_payment: "Оплата счета"
+      statuses:
+        completed: "Выполнена"
+    operation_export:
+      statuses:
+        pending: "В очереди"
+        processing: "Формируется"
+        completed: "Готов"
+        failed: "Ошибка"
+      trigger_types:
+        manual: "Вручную"
+        scheduled: "По расписанию"
+      report_types:
+        operations_history: "История операций"
+    errors:
+      models:
+        operation:
+          attributes:
+            amount:
+              insufficient_funds: "превышает доступный баланс"
+            base:
+              bill_not_payable: "счет нельзя оплатить"
+        operation_export:
+          attributes:
+            period_to:
+              before_period_from: "не может быть раньше даты начала"
+    bill:
+      statuses:
+        issued: "Выставлен"
+        paid: "Оплачен"
+        revoked: "Отозван"
+  errors:
+    format: "%{attribute} %{message}"
+
+    messages:
+      blank: "не может быть пустым"
+      taken: "уже занят"
+      invalid: "имеет неверный формат"
+      too_short: "слишком короткий (минимум: %{count} символов)"
+      confirmation: "не совпадает с паролем"
+      inactive_account: "Нельзя выполнить операцию с закрытым счетом"
+      unique_number: "Не удалось создать уникальный номер счета!"

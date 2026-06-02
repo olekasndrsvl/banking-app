@@ -1,0 +1,8 @@
+.toast-container.position-fixed.top-0.end-0.p-3.mt-5 style="z-index: 1080;"
+  - flash.each do |type, message|
+    - toast_class = type.to_sym == :notice ? "text-bg-success" : "text-bg-danger"
+    .toast.align-items-center.border-0.shadow.show class=toast_class role="alert" aria-live="assertive" aria-atomic="true" data-controller="flash" data-flash-delay-value="3500"
+      .d-flex
+        .toast-body
+          = message
+        button.btn-close.btn-close-white.me-2.m-auto type="button" data-action="flash#close" aria-label=t("accessibility.close")
