@@ -5,7 +5,7 @@
       span.badge.bg-light.text-dark= t("currency.code")
 
     p.text-muted.mb-1= t("bank_accounts.index.account_type")
-    p.fw-semibold.mb-4= t("activerecord.bank_accounts.types.#{account.account_type}")
+    p.fw-semibold.mb-4= t("activerecord.bank_account.types.#{account.account_type}")
 
     p.text-muted.mb-1= t("bank_accounts.index.balance")
     h3.fw-bold.mb-3= number_to_currency(account.balance, unit: t("currency.unit"))

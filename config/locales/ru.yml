@@ -10,6 +10,19 @@ ru:
     code: "RUB"
     unit: "₽"
 
+  number:
+    format:
+      delimiter: " "
+      separator: ","
+    currency:
+      format:
+        delimiter: " "
+        format: "%n %u"
+        precision: 2
+        separator: ","
+        significant: false
+        strip_insignificant_zeros: false
+
   time:
     formats:
       short: "%d.%m.%Y %H:%M"

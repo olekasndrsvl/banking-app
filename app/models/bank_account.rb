@@ -30,7 +30,7 @@ class BankAccount < ApplicationRecord
   end
 
   def human_status
-    I18n.t("activerecord.user.statuses.#{status}")
+    I18n.t("activerecord.bank_account.statuses.#{status}")
   end
 
   def active?
