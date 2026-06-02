@@ -1,0 +1,23 @@
+.card.shadow-sm.border-0.rounded-4
+  .card-body.p-4.p-md-5
+    .mb-4
+      p.text-muted.mb-1= t("bank_accounts.show.account_number")
+      h5.fw-semibold= bank_account.account_number
+
+      .mb-4
+        p.text-muted.mb-1= t("bank_accounts.show.account_type")
+        h5.fw-semibold= t("activerecord.bank_accounts.types.#{bank_account.account_type}")
+
+      .mb-4
+        p.text-muted.mb-1= t("bank_accounts.show.balance")
+        h3.fw-bold.text-success= number_to_currency(bank_account.balance, unit: t("currency.unit"))
+
+      .mb-4
+        p.text-muted.mb-1= t("bank_accounts.show.status")
+        - status_class = bank_account.status == "active" ? "bg-success" : "bg-secondary"
+        span.badge class=status_class = bank_account.human_status
+      - if bank_account.active?
+        .d-grid.gap-2.mt-4
+          = link_to t("bank_accounts.show.deposit"), edit_bank_account_path(bank_account), class: "btn btn-primary rounded-3", data: { turbo_frame: "_top" }
+          = link_to t("bank_accounts.show.transfer"), new_bank_account_operation_path(bank_account), class: "btn btn-outline-primary rounded-3", data: { turbo_frame: "_top" }
+          = button_to t("bank_accounts.show.close_account"), bank_account_path(bank_account), method: :delete, form: { data: { turbo_confirm: t("bank_accounts.show.confirm_close"), turbo_frame: "_top" } }, class: "btn btn-danger rounded-3 w-100"

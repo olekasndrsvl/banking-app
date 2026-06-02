@@ -1,0 +1,16 @@
+.card.shadow-sm.border-0.rounded-4.h-100
+  .card-body.p-4
+    .d-flex.justify-content-between.mb-3
+      h2.h5.mb-0= t("bank_accounts.index.account_title", number: account.account_number)
+      span.badge.bg-light.text-dark= t("currency.code")
+
+    p.text-muted.mb-1= t("bank_accounts.index.account_type")
+    p.fw-semibold.mb-4= t("activerecord.bank_accounts.types.#{account.account_type}")
+
+    p.text-muted.mb-1= t("bank_accounts.index.balance")
+    h3.fw-bold.mb-3= number_to_currency(account.balance, unit: t("currency.unit"))
+
+    p.text-muted.mb-1= t("bank_accounts.index.status")
+    p.fw-semibold.mb-4= account.human_status
+
+    = link_to t("bank_accounts.index.details"), bank_account_path(account), class: "btn btn-outline-primary rounded-3 w-100", data: { turbo_frame: "_top" }

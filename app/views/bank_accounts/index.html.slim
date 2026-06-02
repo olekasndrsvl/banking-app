@@ -1,0 +1,17 @@
+= turbo_stream_from current_user, :bank_accounts
+
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title")
+          = link_to t(".open_account"), new_bank_account_path, class: "btn btn-primary rounded-3"
+
+    .row.justify-content-center
+      .col-12
+
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            div id="bank_accounts"
+              = render "bank_accounts/accounts_list", bank_accounts: @bank_accounts

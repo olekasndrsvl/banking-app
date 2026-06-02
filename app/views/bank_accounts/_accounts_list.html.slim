@@ -1,0 +1,9 @@
+- if bank_accounts.any?
+  .row.g-4
+    - bank_accounts.each do |account|
+      .col-12.col-md-6.col-xl-4
+        = render "bank_accounts/account_card", account: account
+- else
+  .text-center.py-5
+    p.text-muted.mb-3= t("bank_accounts.index.empty")
+    = link_to t("bank_accounts.index.open_first_account"), new_bank_account_path, class: "btn btn-primary rounded-3"

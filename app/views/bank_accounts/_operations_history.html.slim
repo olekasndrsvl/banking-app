@@ -1,0 +1,22 @@
+.bg-white.border.rounded-4.shadow-sm.p-4.p-md-5
+  h3.h4.fw-bold.mb-4= t("bank_accounts.show.operations_history")
+
+  - if operations.any?
+    .d-flex.flex-column.gap-3
+      - operations.each do |operation|
+        - counterparty = operation_counterparty(operation, bank_account)
+        .border.rounded-4.p-3
+          .d-flex.justify-content-between.align-items-start.gap-3
+            div
+              p.fw-semibold.mb-1= bank_account_operation_direction(operation, bank_account)
+              - if counterparty
+                p.text-muted.small.mb-1= t("bank_accounts.show.operation_counterparty", number: counterparty.account_number)
+              p.text-muted.small.mb-0= operation.description.presence || t("bank_accounts.show.operation_without_description")
+            .text-end
+              p.fw-bold.mb-1 class=operation_amount_class(operation, bank_account)
+                = operation_signed_amount(operation, bank_account)
+              p.text-muted.small.mb-0= l(operation.performed_at, format: :short)
+    .text-center.mt-4
+      = link_to t("bank_accounts.show.all_operations"), bank_account_operations_path(bank_account), data: { turbo_frame: "_top" }, class: "btn btn-outline-primary rounded-3"
+  - else
+    p.text-muted.mb-0= t("bank_accounts.show.operations_empty")

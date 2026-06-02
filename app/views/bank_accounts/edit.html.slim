@@ -1,0 +1,30 @@
+﻿.container-fluid.min-vh-100.bg-light
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0 = t(".title", number: @bank_account.account_number)
+
+    .row.justify-content-center
+      .col-12.col-md-8.col-lg-6
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            - if @bank_account.errors.any?
+              .alert.alert-danger.rounded-3.mb-4
+                ul.mb-0
+                  - @bank_account.errors.full_messages.each do |message|
+                    li = message
+
+            = form_with model: @bank_account, url: bank_account_path(@bank_account), method: :patch, local: true do |f|
+              .mb-3
+                = f.label :balance, t(".balance"), class: "form-label fw-semibold"
+                = f.number_field :balance,
+                        step: 0.01,
+                        min: 0,
+                        class: "form-control form-control-lg rounded-3",
+                        placeholder: "0.00",
+                        required: true
+
+              .d-grid.gap-2
+                = f.submit t(".save"), class: "btn btn-primary btn-lg rounded-3"
+                = link_to t(".cancel"), bank_account_path(@bank_account), class: "btn btn-outline-secondary rounded-3"

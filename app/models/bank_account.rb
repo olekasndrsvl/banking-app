@@ -29,6 +29,10 @@ class BankAccount < ApplicationRecord
     end
   end
 
+  def human_status
+    I18n.t("activerecord.user.statuses.#{status}")
+  end
+
   def active?
     self.status == "active"
   end
