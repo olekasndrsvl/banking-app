@@ -1,0 +1,2 @@
+class OperationExport < ApplicationRecord
+end
