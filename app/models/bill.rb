@@ -1,2 +1,26 @@
 class Bill < ApplicationRecord
+  STATUSES = %w[ paid issued revoked ].freeze
+
+  belongs_to :issuer, class_name: "User"
+  belongs_to :payer, class_name: "User"
+  belongs_to :destination_account, class_name: "BankAccount"
+  has_one :payment_operation, class_name: "Operation"
+  validates :status, inclusion: { in: STATUSES }
+  validates :amount, numericality: { greater_than_or_equal_to: 0 }
+
+  def payable_by?(user)
+    user.present? && payer_id == user.id && status == "issued"
+  end
+
+  def editable_by?(user)
+    user.present? && issuer_id == user.id && status == "issued"
+  end
+
+  def revocable_by?(user)
+    editable_by?(user)
+  end
+
+  def overdue?
+    due_date.present? && status == "issued" && due_date.past?
+  end
 end

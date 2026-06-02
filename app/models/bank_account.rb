@@ -1,2 +1,73 @@
 class BankAccount < ApplicationRecord
+  SYSTEM_ACCOUNT_NUMBER = "SYSTEM_CASH"
+  SYSTEM_USER_EMAIL = "system@example.com"
+  SYSTEM_USER_PHONE = "70000000000"
+  SYSTEM_INITIAL_BALANCE = 10_000_000
+  SYSTEM_ACCOUNT_TYPE = "system"
+  USER_ACCOUNT_TYPES = %w[ debit savings ].freeze
+  ACCOUNT_TYPES = [ *USER_ACCOUNT_TYPES, SYSTEM_ACCOUNT_TYPE ].freeze
+  STATUSES = %w[ active inactive ].freeze
+
+  belongs_to :user
+  has_many :outgoing_operations, class_name: "Operation", foreign_key: :source_account_id
+  has_many :incoming_operations, class_name: "Operation", foreign_key: :destination_account_id
+  before_validation :set_default_status, on: :create
+  before_create :set_account_number, :init_balance
+  validates :account_type, inclusion: { in: ->(account) { account.system? ? [ SYSTEM_ACCOUNT_TYPE ] : USER_ACCOUNT_TYPES } }
+  validates :balance, numericality: { greater_than_or_equal_to: 0 }
+  validates :status, inclusion: { in: STATUSES }
+  scope :active, -> { where(status: "active") }
+
+  scope :non_system, -> { where.not(account_number: SYSTEM_ACCOUNT_NUMBER) }
+
+  def self.system_account!
+    find_or_create_by!(account_number: SYSTEM_ACCOUNT_NUMBER) do |account|
+      account.user = system_user!
+      account.account_type = SYSTEM_ACCOUNT_TYPE
+      account.balance = SYSTEM_INITIAL_BALANCE
+      account.status = "active"
+    end
+  end
+
+  def active?
+    self.status == "active"
+  end
+
+  def system?
+    account_number == SYSTEM_ACCOUNT_NUMBER
+  end
+
+  private
+
+  def self.system_user!
+    User.find_or_create_by!(email: SYSTEM_USER_EMAIL) do |user|
+      user.name = "System"
+      user.address = "Internal"
+      user.phone_number = SYSTEM_USER_PHONE
+      user.password = SecureRandom.hex(16)
+      user.status = "active" if user.respond_to?(:status=)
+    end
+  end
+
+  def init_balance
+    self.balance ||= 0
+  end
+
+  def set_default_status
+    self.status ||= "active"
+  end
+
+  def set_account_number
+    return if account_number.present?
+
+    self.account_number = generate_account_number
+  end
+
+  def generate_account_number
+    10.times do
+      number = "40817#{SecureRandom.random_number(10**15).to_s.rjust(15, "0")}"
+      return number unless self.class.exists?(account_number: number)
+    end
+    raise I18n.t("errors.messages.unique_number")
+  end
 end

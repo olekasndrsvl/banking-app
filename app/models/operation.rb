@@ -1,2 +1,41 @@
 class Operation < ApplicationRecord
+  TYPES = %w[ transfer withdrawal deposit bill_payment ].freeze
+
+  belongs_to :source_account, class_name: "BankAccount"
+  belongs_to :destination_account, class_name: "BankAccount"
+  belongs_to :bill, optional: true
+  validates :operation_type, inclusion: { in: TYPES }
+  validates :amount, numericality: { greater_than: 0 }
+
+  def self.transfer!(source_account:, destination_account:, amount:, description: nil)
+    Operations::Builder.transfer!(
+      source_account: source_account,
+      destination_account: destination_account,
+      amount: amount,
+      description: description
+    )
+  end
+
+  def self.bill_payment!(bill:, source_account:)
+    Operations::Builder.bill_payment!(
+      bill: bill,
+      source_account: source_account
+    )
+  end
+
+  def self.deposit!(destination_account:, amount:, description: nil)
+    Operations::Builder.deposit!(
+      destination_account: destination_account,
+      amount: amount,
+      description: description
+    )
+  end
+
+  def self.withdraw!(source_account:, amount:, description: nil)
+    Operations::Builder.withdraw!(
+      source_account: source_account,
+      amount: amount,
+      description: description
+    )
+  end
 end

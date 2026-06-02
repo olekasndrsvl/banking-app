@@ -10,27 +10,92 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_02_131852) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_02_135820) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "bank_accounts", force: :cascade do |t|
+    t.string "account_number", null: false
+    t.string "account_type", null: false
+    t.decimal "balance", precision: 15, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
+    t.string "status", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["account_number"], name: "index_bank_accounts_on_account_number", unique: true
+    t.index ["user_id"], name: "index_bank_accounts_on_user_id"
   end
 
   create_table "bills", force: :cascade do |t|
+    t.decimal "amount"
     t.datetime "created_at", null: false
+    t.string "description"
+    t.bigint "destination_account_id"
+    t.datetime "due_date"
+    t.datetime "issued_at"
+    t.bigint "issuer_id", null: false
+    t.datetime "paid_at"
+    t.bigint "payer_id"
+    t.bigint "source_account_id"
+    t.string "status"
     t.datetime "updated_at", null: false
+    t.index ["destination_account_id"], name: "index_bills_on_destination_account_id"
+    t.index ["issuer_id"], name: "index_bills_on_issuer_id"
+    t.index ["payer_id"], name: "index_bills_on_payer_id"
+    t.index ["source_account_id"], name: "index_bills_on_source_account_id"
+  end
+
+  create_table "operation_exports", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.datetime "period_from"
+    t.datetime "period_to"
+    t.string "report_type", default: "operations_history", null: false
+    t.string "status", default: "pending", null: false
+    t.string "trigger_type", default: "manual", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "created_at"], name: "index_operation_exports_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_operation_exports_on_user_id"
   end
 
   create_table "operations", force: :cascade do |t|
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.bigint "bill_id"
     t.datetime "created_at", null: false
+    t.string "description"
+    t.bigint "destination_account_id", null: false
+    t.string "operation_type"
+    t.datetime "performed_at", null: false
+    t.bigint "source_account_id", null: false
+    t.string "status"
     t.datetime "updated_at", null: false
+    t.index ["bill_id"], name: "index_operations_on_bill_id"
+    t.index ["destination_account_id"], name: "index_operations_on_destination_account_id"
+    t.index ["source_account_id"], name: "index_operations_on_source_account_id"
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "address"
     t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.string "name", null: false
+    t.string "password_digest", null: false
+    t.string "phone_number", null: false
+    t.string "status", null: false
     t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["phone_number"], name: "index_users_on_phone_number", unique: true
   end
+
+  add_foreign_key "bank_accounts", "users"
+  add_foreign_key "bills", "bank_accounts", column: "destination_account_id"
+  add_foreign_key "bills", "bank_accounts", column: "source_account_id"
+  add_foreign_key "bills", "users", column: "issuer_id"
+  add_foreign_key "bills", "users", column: "payer_id"
+  add_foreign_key "operation_exports", "users"
+  add_foreign_key "operations", "bank_accounts", column: "destination_account_id"
+  add_foreign_key "operations", "bank_accounts", column: "source_account_id"
+  add_foreign_key "operations", "bills"
 end
