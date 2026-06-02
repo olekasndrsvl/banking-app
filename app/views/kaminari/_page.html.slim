@@ -1,0 +1,5 @@
+li.page-item class=("active" if page.current?)
+  - if page.current?
+    span.page-link= page
+  - else
+    = link_to page, url, class: "page-link", rel: page.rel, remote: remote

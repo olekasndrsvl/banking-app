@@ -1,0 +1,5 @@
+li.page-item class=("disabled" if current_page.last?)
+  - if current_page.last?
+    span.page-link= t("views.pagination.next")
+  - else
+    = link_to t("views.pagination.next"), url, class: "page-link", rel: "next", remote: remote

@@ -1,0 +1,14 @@
+== paginator.render do
+  nav aria-label=t("views.pagination.aria_label")
+    ul.pagination.justify-content-center.flex-wrap.mb-0
+      == first_page_tag unless current_page.first?
+      == prev_page_tag unless current_page.first?
+
+      - each_page do |page|
+        - if page.display_tag?
+          == page_tag page
+        - elsif !page.was_truncated?
+          == gap_tag
+
+      == next_page_tag unless current_page.last?
+      == last_page_tag unless current_page.last?

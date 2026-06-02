@@ -1,0 +1,101 @@
+.container-fluid.min-vh-100.bg-light
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title")
+          = link_to t(".back"), bank_account_path(@bank_account), class: "btn btn-outline-secondary rounded-3"
+
+    .row.justify-content-center
+      .col-12.col-md-10.col-lg-8
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            - if @operation.errors.any?
+              .alert.alert-danger.rounded-3.mb-4
+                ul.mb-0
+                  - @operation.errors.full_messages.each do |message|
+                    li = message
+
+            .border.rounded-4.p-3.mb-4.bg-white
+              p.text-muted.mb-1= t(".source_account")
+              h5.fw-semibold.mb-0= t("bank_accounts.index.account_title", number: @bank_account.account_number)
+              small.text-muted= number_to_currency(@bank_account.balance, unit: t("currency.unit"))
+
+            = form_with model: [@bank_account, @operation], url: bank_account_operations_path(@bank_account),
+                    local: true,
+                    data: { controller: "operation-form" } do |f|
+              .row.g-3
+                .col-12.col-md-6
+                  = f.label :operation_type, t(".operation_type"), class: "form-label fw-semibold"
+                  = f.select :operation_type,
+                          [[t(".operation_types.transfer"), "transfer"], [t(".operation_types.withdrawal"), "withdrawal"]],
+                          {},
+                          class: "form-select form-select-lg rounded-3",
+                          data: { operation_form_target: "operationType", action: "change->operation-form#sync" }
+
+                .col-12.col-md-6
+                  = f.label :amount, t(".amount"), class: "form-label fw-semibold"
+                  = f.number_field :amount,
+                          step: 0.01,
+                          min: 0.01,
+                          class: "form-control form-control-lg rounded-3",
+                          placeholder: t(".amount_placeholder"),
+                          required: true
+
+              .mt-4 data-operation-form-target="recipientWrapper"
+                = label_tag "operation_recipient_type", t(".recipient_type"), class: "form-label fw-semibold"
+                = select_tag "operation[recipient_type]",
+                        options_for_select([[t(".recipient_types.self"), "self"], [t(".recipient_types.other"), "other"]], params.dig(:operation, :recipient_type)),
+                        class: "form-select form-select-lg rounded-3",
+                        id: "operation_recipient_type",
+                        data: { operation_form_target: "recipientType", action: "change->operation-form#sync" }
+
+              .border.rounded-4.p-4.my-4.bg-white data-operation-form-target="selfTransferSection"
+                h5.fw-bold.mb-3= t(".transfer_to_self")
+
+                .mb-0
+                  = f.label :destination_account_id, t(".target_bank_account"), class: "form-label fw-semibold"
+                  - account_options = @user_accounts.map { |account| [t("bank_accounts.index.account_title", number: account.account_number) + " - " + number_to_currency(account.balance, unit: t("currency.unit")), account.id] }
+                  = f.select :destination_account_id,
+                          account_options,
+                          { include_blank: t(".target_bank_account_blank") },
+                          class: "form-select rounded-3"
+                  - if @user_accounts.empty?
+                    .form-text= t(".no_available_accounts")
+
+              .border.rounded-4.p-4.my-4.bg-white data-operation-form-target="otherTransferSection"
+                h5.fw-bold.mb-3= t(".transfer_to_other")
+
+                .mb-3
+                  = label_tag "operation_target_type", t(".target_type"), class: "form-label fw-semibold"
+                  = select_tag "operation[target_type]",
+                          options_for_select([[t(".target_types.account_number"), "account_number"], [t(".target_types.phone_number"), "phone_number"]], params.dig(:operation, :target_type)),
+                          class: "form-select rounded-3",
+                          id: "operation_target_type",
+                          data: { operation_form_target: "targetType", action: "change->operation-form#sync" }
+
+                .mb-3 data-operation-form-target="accountNumberSection"
+                  = label_tag "operation_target_account_number", t(".target_account_number"), class: "form-label fw-semibold"
+                  = text_field_tag "operation[target_account_number]",
+                          params.dig(:operation, :target_account_number),
+                          class: "form-control rounded-3",
+                          placeholder: t(".target_account_number_placeholder"),
+                          id: "operation_target_account_number"
+
+                .mb-0 data-operation-form-target="phoneNumberSection"
+                  = label_tag "operation_target_phone_number", t(".target_phone_number"), class: "form-label fw-semibold"
+                  = telephone_field_tag "operation[target_phone_number]",
+                          params.dig(:operation, :target_phone_number),
+                          class: "form-control rounded-3",
+                          placeholder: t(".target_phone_number_placeholder"),
+                          id: "operation_target_phone_number"
+
+              .mb-4
+                = f.label :description, t(".description"), class: "form-label fw-semibold"
+                = f.text_area :description,
+                        rows: 3,
+                        class: "form-control rounded-3",
+                        placeholder: t(".description_placeholder")
+
+              .d-grid.gap-2
+                = f.submit t(".submit"), class: "btn btn-primary btn-lg rounded-3"

@@ -7,6 +7,14 @@ class Operation < ApplicationRecord
   validates :operation_type, inclusion: { in: TYPES }
   validates :amount, numericality: { greater_than: 0 }
 
+  def human_operation_type
+    I18n.t("activerecord.operation.types.#{operation_type}")
+  end
+
+  def human_status
+    I18n.t("activerecord.operation.statuses.#{status}")
+  end
+
   def self.transfer!(source_account:, destination_account:, amount:, description: nil)
     Operations::Builder.transfer!(
       source_account: source_account,
