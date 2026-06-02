@@ -1,0 +1,32 @@
+.card.shadow-sm.border-0.rounded-4
+  .card-body.p-4.p-md-5
+    .d-flex.flex-column.flex-md-row.justify-content-between.gap-3.mb-4
+      div
+        h3.h4.fw-bold.mb-1= user.name
+        p.text-muted.mb-0= user.email
+      span.badge.bg-light.text-dark.align-self-start= user.human_status
+
+    .row.g-4
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("users.show.phone_number")
+        p.fw-semibold.mb-0= user.phone_number
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("users.show.address")
+        p.fw-semibold.mb-0= user.address.presence || t("users.show.not_set")
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("users.show.status")
+        p.fw-semibold.mb-0= user.human_status
+
+      .col-12.col-md-6
+        p.text-muted.mb-1= t("users.show.created_at")
+        p.fw-semibold.mb-0= l(user.created_at, format: :short)
+
+    .d-flex.flex-column.flex-sm-row.gap-2.mt-4
+      = link_to t("users.show.edit"), edit_user_path(user), class: "btn btn-primary rounded-3 flex-fill", data: { turbo_frame: "_top" }
+      = button_to t("users.show.delete"),
+              user_path(user),
+              method: :delete,
+              form: { data: { turbo_confirm: t("users.show.confirm_delete"), turbo_frame: "_top" } },
+              class: "btn btn-outline-danger rounded-3 flex-fill"

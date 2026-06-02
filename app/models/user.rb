@@ -29,6 +29,10 @@ class User < ApplicationRecord
     status == "active"
   end
 
+  def human_status
+    I18n.t("activerecord.user.statuses.#{status}")
+  end
+
   private
 
   def set_default_status

@@ -1,0 +1,52 @@
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h2.fw-bold.mb-0= t(".title")
+          = link_to t(".back"), user_path(current_user), class: "btn btn-outline-secondary rounded-3"
+
+    .row.justify-content-center
+      .col-12.col-lg-8
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            = form_with model: @user, local: true do |f|
+              - if @user.errors.any?
+                .alert.alert-danger.rounded-3.mb-4
+                  p.fw-semibold.mb-2= t(".errors_title")
+                  ul.mb-0
+                    - @user.errors.full_messages.each do |message|
+                      li= message
+
+              .row.g-4
+                .col-12.col-md-6
+                  = f.label :name, t(".name"), class: "form-label fw-semibold"
+                  = f.text_field :name, class: "form-control form-control-lg rounded-3"
+
+                .col-12.col-md-6
+                  = f.label :phone_number, t(".phone_number"), class: "form-label fw-semibold"
+                  = f.telephone_field :phone_number, class: "form-control form-control-lg rounded-3"
+
+                .col-12
+                  = f.label :email, t(".email"), class: "form-label fw-semibold"
+                  = f.email_field :email, class: "form-control form-control-lg rounded-3"
+
+                .col-12
+                  = f.label :address, t(".address"), class: "form-label fw-semibold"
+                  = f.text_field :address, class: "form-control form-control-lg rounded-3"
+
+                .col-12.col-md-6
+                  = f.label :password, t(".password"), class: "form-label fw-semibold"
+                  = f.password_field :password,
+                          class: "form-control form-control-lg rounded-3",
+                          placeholder: t(".password_placeholder")
+
+                .col-12.col-md-6
+                  = f.label :password_confirmation, t(".password_confirmation"), class: "form-label fw-semibold"
+                  = f.password_field :password_confirmation,
+                          class: "form-control form-control-lg rounded-3",
+                          placeholder: t(".password_confirmation_placeholder")
+
+              .d-flex.flex-column.flex-sm-row.gap-2.mt-4
+                = f.submit t(".submit"), class: "btn btn-primary rounded-3 flex-fill"
+                = link_to t(".cancel"), user_path(current_user), class: "btn btn-outline-secondary rounded-3 flex-fill"
