@@ -1,2 +1,38 @@
+# frozen_string_literal: true
+
 class SessionsController < ApplicationController
+  before_action :redirect_if_authenticated, only: [ :new, :create ]
+  def new
+  end
+
+  def create
+    user = User.find_by(email: auth_params[:email])
+
+    unless user&.authenticate(auth_params[:password])
+      flash.now[:alert] = t("sessions.create.invalid_credentials")
+      render :new, status: :unprocessable_entity
+      return
+    end
+
+    if user.active?
+      session[:user_id] = user.id
+      redirect_to bank_accounts_path
+    else
+      flash.now[:alert] = t("sessions.create.inactive_account")
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    session[:user_id] = nil
+    redirect_to root_path, notice: t("sessions.destroy.logged_out")
+  end
+
+  private
+
+  def auth_params
+    params.permit(:email, :password).tap do |permitted|
+      permitted[:email] = permitted[:email].to_s.strip.downcase
+    end
+  end
 end

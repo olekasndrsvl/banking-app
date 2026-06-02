@@ -1,0 +1,50 @@
+.container-fluid.min-vh-100.d-flex.align-items-center.justify-content-center.bg-light
+  .row.w-100.justify-content-center.my-5
+    .col-11.col-sm-8.col-md-6.col-lg-4.col-xl-6
+      .card.shadow.border-0.rounded-4
+        .card-body.p-4.p-md-5
+          .text-center.mb-4
+            h1.h3.fw-bold.mb-2= t(".title")
+            p.text-muted.mb-0= t(".subtitle")
+
+          - if @user.errors.any?
+            .alert.alert-danger.rounded-3
+              ul.mb-0
+                - @user.errors.full_messages.each do |msg|
+                  li = msg
+
+          = form_with model: @user, url: sign_up_path, local: true do |f|
+
+            .row
+              .col-md-6.mb-3
+                = f.label :name, User.human_attribute_name(:name), class: "form-label"
+                = f.text_field :name, class: "form-control form-control-lg rounded-3", placeholder: t(".placeholders.name"), required: true
+
+              .col-md-6.mb-3
+                = f.label :phone_number, User.human_attribute_name(:phone_number), class: "form-label"
+                = f.telephone_field :phone_number, class: "form-control form-control-lg rounded-3", placeholder: t(".placeholders.phone_number"), required: true
+
+            .mb-3
+              = f.label :email, User.human_attribute_name(:email), class: "form-label"
+              = f.email_field :email, class: "form-control form-control-lg rounded-3", placeholder: t(".placeholders.email"), required: true
+
+            .mb-3
+              = f.label :address, User.human_attribute_name(:address), class: "form-label"
+              = f.text_field :address, class: "form-control form-control-lg rounded-3", placeholder: t(".placeholders.address")
+
+            .mb-3
+              = f.label :password, User.human_attribute_name(:password), class: "form-label"
+              = f.password_field :password, class: "form-control form-control-lg rounded-3", placeholder: t(".placeholders.password"), required: true
+
+            .mb-4
+              = f.label :password_confirmation, User.human_attribute_name(:password_confirmation), class: "form-label"
+              = f.password_field :password_confirmation, class: "form-control form-control-lg rounded-3", required: true
+
+            .d-grid.mb-3
+              = f.submit t(".submit"), class: "btn btn-primary btn-lg rounded-3"
+
+          .text-center
+            small.text-muted
+              = t(".already_have_account")
+              = " "
+              = link_to t(".sign_in"), new_session_path, class: "text-decoration-none"
