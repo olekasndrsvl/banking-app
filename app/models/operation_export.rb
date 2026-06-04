@@ -21,6 +21,18 @@ class OperationExport < ApplicationRecord
   validates :status, :trigger_type, :report_type, presence: true
   validate :period_to_not_before_period_from
 
+  def human_status
+    I18n.t("activerecord.operation_export.statuses.#{status}")
+  end
+
+  def human_trigger_type
+    I18n.t("activerecord.operation_export.trigger_types.#{trigger_type}")
+  end
+
+  def human_report_type
+    I18n.t("activerecord.operation_export.report_types.#{report_type}")
+  end
+
   private
 
   def period_to_not_before_period_from

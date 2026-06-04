@@ -1,0 +1,38 @@
+= turbo_stream_from current_user, :operation_exports
+.container-flex.bg-light.min-vh-100
+  .container.py-5
+    .row
+      .col-12
+        .d-flex.flex-column.flex-md-row.justify-content-between.align-items-md-center.gap-3.mb-4
+          div
+            h2.fw-bold.mb-1= t(".title")
+            p.text-muted.mb-0= t(".subtitle")
+    .row.justify-content-center.mb-4
+      .col-12.col-xl-10
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4
+            h3.h5.fw-bold.mb-3= t(".new_export")
+
+            = form_with url: operation_exports_path, method: :post do
+              .row.g-3.align-items-end
+                .col-12.col-md-5
+                  = label_tag :period_from, t(".period_from"), class: "form-label fw-semibold"
+                  = date_field_tag :period_from, 30.days.ago.to_date, class: "form-control rounded-3"
+
+                .col-12.col-md-5
+                  = label_tag :period_to, t(".period_to"), class: "form-label fw-semibold"
+                  = date_field_tag :period_to, Date.current, class: "form-control rounded-3"
+
+                .col-12.col-md-2
+                  = submit_tag t(".submit"), class: "btn btn-primary rounded-3 w-100"
+
+    .row.justify-content-center
+      .col-12.col-xl-10
+        .card.shadow-sm.border-0.rounded-4
+          .card-body.p-4.p-md-5
+            .d-flex.flex-column.gap-3 id="operation_exports"
+              = render @operation_exports
+
+            - unless @operation_exports.any?
+              .text-center.py-5 id="operation_exports_empty"
+                p.text-muted.mb-0= t(".empty")

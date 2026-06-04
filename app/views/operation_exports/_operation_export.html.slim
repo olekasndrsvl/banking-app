@@ -1,0 +1,32 @@
+- status_badge_class = { "completed" => "bg-success", "failed" => "bg-danger", "processing" => "bg-primary", "pending" => "bg-secondary" }.fetch(operation_export.status, "bg-secondary")
+
+.border.rounded-4.p-3.p-md-4.bg-white id=dom_id(operation_export)
+  .row.g-3.align-items-center
+    .col-12.col-lg-3
+      .d-flex.flex-wrap.align-items-center.gap-2.mb-2
+        span.badge.bg-light.text-dark= operation_export.human_report_type
+        span.badge class=status_badge_class
+          = operation_export.human_status
+      p.text-muted.small.mb-0= t(".created_at", value: l(operation_export.created_at, format: :short))
+
+    .col-12.col-sm-6.col-lg-3
+      p.text-muted.mb-1= t(".period")
+      p.fw-semibold.mb-0
+        = t(".period_range",
+                from: operation_export.period_from.present? ? l(operation_export.period_from, format: :short) : t(".not_set"),
+                to: operation_export.period_to.present? ? l(operation_export.period_to, format: :short) : t(".not_set"))
+
+    .col-12.col-sm-6.col-lg-3
+      p.text-muted.mb-1= t(".completed_at")
+      p.fw-semibold.mb-0
+        = operation_export.completed_at.present? ? l(operation_export.completed_at, format: :short) : t(".not_ready")
+      - if operation_export.failed? && operation_export.error_message.present?
+        p.text-danger.small.mb-0.mt-2= operation_export.error_message
+
+    .col-12.col-lg-3.text-lg-end
+      - if operation_export.completed? && operation_export.file.attached?
+        = link_to t(".download"),
+                operation_export_path(operation_export),
+                class: "btn btn-outline-primary rounded-3 w-100"
+      - else
+        span.btn.btn-outline-secondary.rounded-3.w-100.disabled= t(".download_unavailable")
