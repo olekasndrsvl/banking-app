@@ -1,0 +1,14 @@
+= t(".title")
+
+= t(".greeting", name: @user.name)
+= t(".body")
+
+= "#{t('.operation_type')}: #{@operation.human_operation_type}"
+= "#{t('.amount')}: #{number_to_currency(@operation.amount, unit: t('currency.unit'))}"
+= "#{t('.status')}: #{@operation.human_status}"
+= "#{t('.source_account')}: #{@operation.source_account.account_number}"
+= "#{t('.destination_account')}: #{@operation.destination_account.account_number}"
+= "#{t('.performed_at')}: #{l(@operation.performed_at, format: :short)}"
+
+- if @operation.description.present?
+  = "#{t('.description')}: #{@operation.description}"

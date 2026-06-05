@@ -1,4 +1,10 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  default from: -> {
+    email_address_with_name(
+      ENV.fetch("MAIL_FROM", "no-reply@example.com"),
+      ENV.fetch("MAIL_FROM_NAME", "MyBank")
+    )
+  }
+
   layout "mailer"
 end

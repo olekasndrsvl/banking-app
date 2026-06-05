@@ -1,0 +1,50 @@
+h2 style="margin:0 0 16px;font-size:26px;line-height:1.25;color:#212529;font-weight:700;"
+  = t(".title")
+
+p style="margin:0 0 12px;color:#495057;font-size:16px;line-height:1.6;"
+  = t(".greeting", name: @user.name)
+
+p style="margin:0 0 24px;color:#495057;font-size:16px;line-height:1.6;"
+  = t(".body")
+
+table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #dee2e6;border-radius:10px;overflow:hidden;margin:0 0 24px;"
+  tr
+    td colspan="2" style="padding:16px 20px;background:#f8f9fa;border-bottom:1px solid #dee2e6;"
+      span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#d1e7dd;color:#0f5132;font-size:13px;font-weight:700;"
+        = @operation.human_status
+
+  tr
+    td style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#6c757d;font-size:14px;"
+      = t(".operation_type")
+    td align="right" style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#212529;font-size:15px;font-weight:700;"
+      = @operation.human_operation_type
+
+  tr
+    td style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#6c757d;font-size:14px;"
+      = t(".amount")
+    td align="right" style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#212529;font-size:22px;font-weight:700;"
+      = number_to_currency(@operation.amount, unit: t("currency.unit"))
+
+  tr
+    td style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#6c757d;font-size:14px;"
+      = t(".source_account")
+    td align="right" style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#212529;font-size:15px;font-weight:700;"
+      = @operation.source_account.account_number
+
+  tr
+    td style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#6c757d;font-size:14px;"
+      = t(".destination_account")
+    td align="right" style="padding:14px 20px;border-bottom:1px solid #e9ecef;color:#212529;font-size:15px;font-weight:700;"
+      = @operation.destination_account.account_number
+
+  tr
+    td style="padding:14px 20px;color:#6c757d;font-size:14px;"
+      = t(".performed_at")
+    td align="right" style="padding:14px 20px;color:#212529;font-size:15px;font-weight:700;"
+      = l(@operation.performed_at, format: :short)
+
+- if @operation.description.present?
+  div style="padding:16px 20px;background:#fff3cd;border:1px solid #ffecb5;border-radius:10px;color:#664d03;font-size:15px;line-height:1.5;"
+    strong= t(".description")
+    br
+    = @operation.description

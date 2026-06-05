@@ -297,6 +297,21 @@ ru:
         status: "Статус"
         performed_at: "Дата операции"
         description: "Комментарий"
+
+  notification_mailer:
+    operation_created:
+      subject: "Новая операция по счету"
+      title: "Новая операция"
+      greeting: "Здравствуйте, %{name}!"
+      body: "По вашему счету прошла новая операция."
+      operation_type: "Тип операции"
+      amount: "Сумма"
+      status: "Статус"
+      source_account: "Счет списания"
+      destination_account: "Счет получателя"
+      performed_at: "Дата"
+      description: "Комментарий"
+
   bills:
     index:
       title: "Счета на оплату"
