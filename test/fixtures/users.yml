@@ -1,0 +1,41 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+system:
+  name: System
+  address: Internal
+  phone_number: "70000000000"
+  email: system@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  status: active
+
+one:
+  name: Ivan Ivanov
+  address: Moscow
+  phone_number: "79000000001"
+  email: ivan@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  status: active
+
+two:
+  name: Petr Petrov
+  address: Saint Petersburg
+  phone_number: "79000000002"
+  email: petr@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  status: active
+
+three:
+  name: Anna Smirnova
+  address: Kazan
+  phone_number: "79000000003"
+  email: anna@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  status: inactive
+
+four:
+  name: Test user
+  address: Moscow
+  phone_number: "79000000004"
+  email: unrelated@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  status: active

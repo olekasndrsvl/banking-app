@@ -1,5 +1,111 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Operation, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:builder) { class_double(Operations::Builder).as_stubbed_const }
+
+  describe ".transfer!" do
+    it "delegates transfer creation to builder" do
+      source_account = bank_accounts(:ivan_debit)
+      destination_account = bank_accounts(:petr_debit)
+      created_operation = instance_double(described_class)
+
+      expect(builder).to receive(:transfer!)
+                           .with(
+                             source_account: source_account,
+                             destination_account: destination_account,
+                             amount: 100,
+                             description: "Test transfer"
+                           )
+                           .and_return(created_operation)
+
+      expect(
+        described_class.transfer!(
+          source_account: source_account,
+          destination_account: destination_account,
+          amount: 100,
+          description: "Test transfer"
+        )
+      ).to eq(created_operation)
+    end
+  end
+
+  describe ".deposit!" do
+    it "delegates deposit creation to builder" do
+      destination_account = bank_accounts(:ivan_debit)
+      created_operation = instance_double(described_class)
+
+      expect(builder).to receive(:deposit!)
+                           .with(
+                             destination_account: destination_account,
+                             amount: 100,
+                             description: "Test deposit"
+                           )
+                           .and_return(created_operation)
+
+      expect(
+        described_class.deposit!(
+          destination_account: destination_account,
+          amount: 100,
+          description: "Test deposit"
+        )
+      ).to eq(created_operation)
+    end
+  end
+
+  describe ".withdraw!" do
+    it "delegates withdrawal creation to builder" do
+      source_account = bank_accounts(:ivan_debit)
+      created_operation = instance_double(described_class)
+
+      expect(builder).to receive(:withdraw!)
+                           .with(
+                             source_account: source_account,
+                             amount: 100,
+                             description: "Test withdrawal"
+                           )
+                           .and_return(created_operation)
+
+      expect(
+        described_class.withdraw!(
+          source_account: source_account,
+          amount: 100,
+          description: "Test withdrawal"
+        )
+      ).to eq(created_operation)
+    end
+  end
+
+  describe ".bill_payment!" do
+    it "delegates bill payment creation to builder" do
+      bill = bills(:issued_bill)
+      source_account = bank_accounts(:petr_debit)
+      created_operation = instance_double(described_class)
+
+      expect(builder).to receive(:bill_payment!)
+                           .with(
+                             bill: bill,
+                             source_account: source_account
+                           )
+                           .and_return(created_operation)
+
+      expect(
+        described_class.bill_payment!(
+          bill: bill,
+          source_account: source_account
+        )
+      ).to eq(created_operation)
+    end
+  end
+
+  describe "#human_operation_type" do
+    it "returns localized type" do
+      expect(operations(:transfer_to_petr).human_operation_type).to eq(I18n.t("activerecord.operation.types.transfer"))
+    end
+  end
+
+  describe "#human_status" do
+    it "returns localized status" do
+      expect(operations(:transfer_to_petr).human_status).to eq(I18n.t("activerecord.operation.statuses.completed"))
+    end
+  end
 end

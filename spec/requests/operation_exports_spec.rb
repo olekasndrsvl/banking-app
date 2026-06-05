@@ -1,7 +1,103 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe "OperationExports", type: :request do
-  describe "GET /index" do
-    pending "add some examples (or delete) #{__FILE__}"
+  describe "GET /operation_exports" do
+    it "redirects guest to sign in page" do
+      get operation_exports_path
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "renders exports for current user" do
+      export = OperationExport.create!(user: users(:one))
+      OperationExport.create!(user: users(:two))
+      sign_in(users(:one))
+
+      get operation_exports_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t("operation_exports.index.title"))
+      expect(response.body).to include(I18n.t("activerecord.operation_export.statuses.pending"))
+      expect(response.body.scan(I18n.t("activerecord.operation_export.report_types.operations_history")).size).to eq(1)
+      expect(response.body).to include(I18n.l(export.created_at, format: :short))
+    end
+  end
+
+  describe "POST /operation_exports" do
+    it "creates export and enqueues generation job" do
+      sign_in(users(:one))
+
+      expect(OperationExportJob).to receive(:perform_later).with(kind_of(Integer))
+
+      expect do
+        post operation_exports_path, params: {
+          period_from: Date.yesterday.to_s,
+          period_to: Date.current.to_s
+        }
+      end.to change(OperationExport, :count).by(1)
+
+      export = OperationExport.order(:created_at).last
+
+      expect(response).to redirect_to(operation_exports_path)
+      expect(export.user).to eq(users(:one))
+      expect(export).to be_pending
+      expect(export.period_from.to_date).to eq(Date.yesterday)
+      expect(export.period_to.to_date).to eq(Date.current)
+    end
+  end
+
+  describe "GET /operation_exports/:id" do
+    it "redirects guest to sign in page" do
+      export = completed_export(user: users(:one))
+
+      get operation_export_path(export)
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "downloads completed export for current user" do
+      export = completed_export(user: users(:one), body: "id,amount\n1,100\n")
+      sign_in(users(:one))
+
+      get operation_export_path(export)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers["Content-Disposition"]).to include("attachment")
+      expect(response.headers["Content-Disposition"]).to include("operations.csv")
+      expect(response.body).to eq("id,amount\n1,100\n")
+    end
+
+    it "does not allow access to another user's export" do
+      export = completed_export(user: users(:two))
+      sign_in(users(:one))
+
+      get operation_export_path(export)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "does not download pending export" do
+      export = OperationExport.create!(user: users(:one))
+      sign_in(users(:one))
+
+      get operation_export_path(export)
+
+      expect(response).to redirect_to(operation_exports_path)
+      expect(flash[:alert]).to eq(I18n.t("operation_exports.show.not_ready"))
+    end
+  end
+
+  def completed_export(user:, body: "csv")
+    OperationExport.create!(
+      user: user,
+      status: :completed,
+      completed_at: Time.current
+    ).tap do |export|
+      export.file.attach(
+        io: StringIO.new(body),
+        filename: "operations.csv",
+        content_type: "text/csv"
+      )
+    end
   end
 end
