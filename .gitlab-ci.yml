@@ -1,0 +1,93 @@
+image: docker:27
+
+stages:
+  - build
+  - lint
+  - test
+  - publish
+
+variables:
+  IMAGE_NAME: "$DOCKERHUB_USERNAME/bank-app"
+  IMAGE_TAG: "$DOCKERHUB_USERNAME/bank-app:$CI_COMMIT_SHA"
+  LATEST_TAG: "$DOCKERHUB_USERNAME/bank-app:latest"
+
+  POSTGRES_DB: bank_app_test
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+
+before_script:
+  - docker info
+  - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+build_image:
+  stage: build
+  script:
+    - docker build -t "$IMAGE_TAG" .
+    - docker push "$IMAGE_TAG"
+
+rubocop:
+  stage: lint
+  needs:
+    - build_image
+  script:
+    - docker pull "$IMAGE_TAG"
+    - docker run --rm
+      -e RAILS_ENV=test
+      -e SECRET_KEY_BASE=test
+      -e RUBOCOP_CACHE_ROOT=tmp/rubocop_cache
+      "$IMAGE_TAG"
+      bundle exec rubocop
+
+rspec:
+  stage: test
+  needs:
+    - build_image
+  script:
+    - docker pull "$IMAGE_TAG"
+    - docker network create ci-network
+
+    - docker run -d
+      --name postgres
+      --network ci-network
+      -e POSTGRES_DB="$POSTGRES_DB"
+      -e POSTGRES_USER="$POSTGRES_USER"
+      -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD"
+      postgres:16-alpine
+
+    - until docker exec postgres pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do sleep 1; done
+
+    - docker run --rm
+      --network ci-network
+      -e RAILS_ENV=test
+      -e SECRET_KEY_BASE=test
+      -e DATABASE_HOST=postgres
+      -e DATABASE_USERNAME="$POSTGRES_USER"
+      -e DATABASE_PASSWORD="$POSTGRES_PASSWORD"
+      "$IMAGE_TAG"
+      ./bin/rails db:test:prepare
+
+    - docker run --rm
+      --network ci-network
+      -e RAILS_ENV=test
+      -e SECRET_KEY_BASE=test
+      -e DATABASE_HOST=postgres
+      -e DATABASE_USERNAME="$POSTGRES_USER"
+      -e DATABASE_PASSWORD="$POSTGRES_PASSWORD"
+      "$IMAGE_TAG"
+      bundle exec rspec
+  after_script:
+    - docker rm -f postgres || true
+    - docker network rm ci-network || true
+
+publish_latest:
+  stage: publish
+  needs:
+    - build_image
+    - rubocop
+    - rspec
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - docker pull "$IMAGE_TAG"
+    - docker tag "$IMAGE_TAG" "$LATEST_TAG"
+    - docker push "$LATEST_TAG"
