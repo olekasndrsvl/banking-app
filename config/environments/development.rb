@@ -91,4 +91,12 @@ Rails.application.configure do
       enable_starttls_auto: true
     }
   end
+
+  config.after_initialize do
+    Bullet.enable = true
+    Bullet.alert = true        # Всплывающее окно в браузере
+    Bullet.bullet_logger = true # Логи в файл log/bullet.log
+    Bullet.console = true      # Сообщения в консоль браузера (F12)
+    Bullet.add_footer = true    # Показывать иконку в левом нижнем углу
+  end
 end

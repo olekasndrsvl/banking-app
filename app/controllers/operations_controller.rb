@@ -8,7 +8,7 @@ class OperationsController < ApplicationController
   def index
     @operation_filters = operation_filter_params
     @operations = filter_operations(bank_account_operations)
-                    .includes(:source_account, :destination_account, :bill)
+                    .includes(:source_account, :destination_account)
     @operations = sort_operations(@operations)
                     .page(page_params[:page])
                     .per(5)

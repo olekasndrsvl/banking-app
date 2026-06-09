@@ -6,8 +6,8 @@ class BillsController < ApplicationController
   before_action :set_editable_bill, only: %i[edit update destroy]
 
   def index
-    @issued_bills = current_user.issued_bills.includes(:payer, :destination_account).order(created_at: :desc)
-    @received_bills = current_user.received_bills.includes(:issuer, :destination_account).order(created_at: :desc)
+    @issued_bills = current_user.issued_bills.includes(:payer).order(created_at: :desc)
+    @received_bills = current_user.received_bills.includes(:issuer).order(created_at: :desc)
   end
 
   def new
