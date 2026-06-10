@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class BillsController < ApplicationController
-  before_action :authenticate_user
   before_action :set_bill, only: %i[show payment pay]
   before_action :set_editable_bill, only: %i[edit update destroy]
 

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class OperationExportsController < ApplicationController
-  before_action :authenticate_user
-
   def index
     @operation_exports = current_user
                            .operation_exports

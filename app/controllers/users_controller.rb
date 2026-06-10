@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class UsersController < ApplicationController
-  before_action :authenticate_user, only: [ :show, :edit, :update, :destroy ]
+  skip_before_action :authenticate_user, only: [ :new, :create ]
+
   before_action :redirect_if_authenticated, only: [ :create ]
   def new
     @user = User.new

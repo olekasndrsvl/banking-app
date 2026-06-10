@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class BankAccountsController < ApplicationController
-  before_action :authenticate_user
   before_action :set_bank_account, only: %i[show edit update destroy]
   def index
     @bank_accounts = current_user.bank_accounts

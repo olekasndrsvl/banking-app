@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class OperationsController < ApplicationController
-  before_action :authenticate_user
   before_action :set_bank_account, only: %i[index new create]
   before_action :set_operation, only: :show
 
