@@ -80,7 +80,7 @@ class OperationsController < ApplicationController
   end
 
   def filter_by_operation_type(operations)
-    return operations unless Operation::TYPES.include?(operation_filter_params[:operation_type])
+    return operations unless Operation.operation_types.key?(operation_filter_params[:operation_type])
 
     operations.where(operation_type: operation_filter_params[:operation_type])
   end

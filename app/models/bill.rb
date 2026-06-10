@@ -1,11 +1,14 @@
 class Bill < ApplicationRecord
-  STATUSES = %w[ paid issued revoked ].freeze
+  enum :status, {
+    paid: "paid",
+    issued: "issued",
+    revoked: "revoked"
+  }, validate: true
 
   belongs_to :issuer, class_name: "User"
   belongs_to :payer, class_name: "User"
   belongs_to :destination_account, class_name: "BankAccount"
   has_one :payment_operation, class_name: "Operation"
-  validates :status, inclusion: { in: STATUSES }
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
 
   def human_status

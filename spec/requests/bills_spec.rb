@@ -241,6 +241,7 @@ RSpec.describe "Bills", type: :request do
 
       expect(Operation).to receive(:bill_payment!)
                              .with(bill: bill, source_account: source_account)
+                             .and_call_original
 
       post pay_bill_path(bill), params: { source_account_id: source_account.id }
 

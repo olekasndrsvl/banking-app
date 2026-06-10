@@ -14,7 +14,7 @@
           .card.shadow-sm.border-0.rounded-4
             .card-body.p-4
               h3.h5.fw-bold.mb-3= t(".filters")
-              - operation_type_options = Operation::TYPES.map { |type| [t("activerecord.operation.types.#{type}"), type] }
+              - operation_type_options = Operation.operation_types.keys.map { |type| [t("activerecord.operation.types.#{type}"), type] }
               - sort_options = [[t(".sort_options.date_desc"), "date_desc"], [t(".sort_options.date_asc"), "date_asc"], [t(".sort_options.amount_desc"), "amount_desc"], [t(".sort_options.amount_asc"), "amount_asc"]]
 
               = form_with url: bank_account_operations_path(@bank_account),

@@ -36,7 +36,7 @@ RSpec.describe BankAccount, type: :model do
     end
 
     it "allows user account types for regular account" do
-      described_class::USER_ACCOUNT_TYPES.each do |account_type|
+      (described_class.account_types.keys - [ described_class::SYSTEM_ACCOUNT_TYPE ]).each do |account_type|
         account = users(:one).bank_accounts.build(account_type: account_type)
 
         expect(account).to be_valid

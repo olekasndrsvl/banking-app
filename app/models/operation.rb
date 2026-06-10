@@ -1,10 +1,18 @@
 class Operation < ApplicationRecord
-  TYPES = %w[ transfer withdrawal deposit bill_payment ].freeze
+  enum :operation_type, {
+    transfer: "transfer",
+    withdrawal: "withdrawal",
+    deposit: "deposit",
+    bill_payment: "bill_payment"
+  }, validate: true
+
+  enum :status, {
+    completed: "completed"
+  }, validate: true
 
   belongs_to :source_account, class_name: "BankAccount"
   belongs_to :destination_account, class_name: "BankAccount"
   belongs_to :bill, optional: true
-  validates :operation_type, inclusion: { in: TYPES }
   validates :amount, numericality: { greater_than: 0 }
 
   def human_operation_type
