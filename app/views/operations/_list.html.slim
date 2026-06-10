@@ -1,0 +1,16 @@
+.row.justify-content-center
+  .col-12.col-xl-10
+    .card.shadow-sm.border-0.rounded-4
+      .card-body.p-4.p-md-5
+        - if operations.any?
+          .d-flex.flex-column.gap-3
+            = render partial: "operations/operation_card",
+                    collection: operations,
+                    as: :operation,
+                    locals: { bank_account: bank_account }
+
+          .d-flex.justify-content-center.mt-4
+            = paginate operations
+        - else
+          .text-center.py-5
+            p.text-muted.mb-0= t("operations.index.empty")

@@ -1,0 +1,55 @@
+.row.justify-content-center.mb-4
+  .col-12.col-xl-10
+    .card.shadow-sm.border-0.rounded-4
+      .card-body.p-4
+        h3.h5.fw-bold.mb-3= t("operations.index.filters")
+        - operation_type_options = Operation.operation_types.keys.map { |type| [t("activerecord.operation.types.#{type}"), type] }
+        - sort_options = [[t("operations.index.sort_options.date_desc"), "date_desc"], [t("operations.index.sort_options.date_asc"), "date_asc"], [t("operations.index.sort_options.amount_desc"), "amount_desc"], [t("operations.index.sort_options.amount_asc"), "amount_asc"]]
+
+        = form_with url: bank_account_operations_path(bank_account),
+                method: :get,
+                data: { turbo_frame: "operations_content", turbo_action: "advance" } do
+          .row.g-3.align-items-end
+            .col-12.col-md-6.col-xl-3
+              = label_tag :operation_type, t("operations.index.operation_type"), class: "form-label fw-semibold"
+              = select_tag :operation_type,
+                      options_for_select([[t("operations.index.operation_type_all"), ""]] + operation_type_options, operation_filters[:operation_type]),
+                      class: "form-select rounded-3"
+
+            .col-12.col-md-6.col-xl-3
+              = label_tag :sort, t("operations.index.sort"), class: "form-label fw-semibold"
+              = select_tag :sort,
+                      options_for_select(sort_options, operation_filters[:sort].presence || "date_desc"),
+                      class: "form-select rounded-3"
+
+            .col-12.col-md-6.col-xl-3
+              = label_tag :min_amount, t("operations.index.amount_from"), class: "form-label fw-semibold"
+              = number_field_tag :min_amount,
+                      operation_filters[:min_amount],
+                      step: 0.01,
+                      min: 0,
+                      class: "form-control rounded-3"
+
+            .col-12.col-md-6.col-xl-3
+              = label_tag :max_amount, t("operations.index.amount_to"), class: "form-label fw-semibold"
+              = number_field_tag :max_amount,
+                      operation_filters[:max_amount],
+                      step: 0.01,
+                      min: 0,
+                      class: "form-control rounded-3"
+
+            .col-12.col-md-6.col-xl-3
+              = label_tag :date_from, t("operations.index.date_from"), class: "form-label fw-semibold"
+              = date_field_tag :date_from, operation_filters[:date_from], class: "form-control rounded-3"
+
+            .col-12.col-md-6.col-xl-3
+              = label_tag :date_to, t("operations.index.date_to"), class: "form-label fw-semibold"
+              = date_field_tag :date_to, operation_filters[:date_to], class: "form-control rounded-3"
+
+            .col-12.col-xl-6
+              .d-flex.flex-column.flex-sm-row.gap-2
+                = submit_tag t("operations.index.apply_filters"), class: "btn btn-primary rounded-3 flex-fill"
+                = link_to t("operations.index.reset_filters"),
+                        bank_account_operations_path(bank_account),
+                        data: { turbo_frame: "operations_content", turbo_action: "advance" },
+                        class: "btn btn-outline-secondary rounded-3 flex-fill"

@@ -1,0 +1,9 @@
+.row
+  .col-12
+    .d-flex.flex-column.flex-md-row.justify-content-between.align-items-md-center.gap-3.mb-4
+      div
+        h2.fw-bold.mb-1= t("operations.index.title", number: bank_account.account_number)
+        p.text-muted.mb-0= t("bank_accounts.index.account_title", number: bank_account.account_number)
+      = link_to t("operations.index.back"),
+              bank_account_path(bank_account),
+              class: "btn btn-outline-secondary rounded-3"

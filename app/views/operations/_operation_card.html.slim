@@ -1,0 +1,27 @@
+.border.rounded-4.p-3.p-md-4.bg-white
+  .row.g-3.align-items-center
+    .col-12.col-lg-4
+      .d-flex.flex-wrap.align-items-center.gap-2.mb-2
+        span.badge.bg-light.text-dark= operation.human_operation_type
+        span.badge class=operation_direction_badge_class(operation, bank_account)
+          = operation_direction(operation, bank_account)
+      p.text-muted.small.mb-0= operation.description.presence || t("operations.index.without_description")
+
+    .col-12.col-sm-6.col-lg-2
+      p.text-muted.mb-1= t("operations.index.source_account")
+      p.fw-semibold.mb-0= operation.source_account.account_number
+
+    .col-12.col-sm-6.col-lg-2
+      p.text-muted.mb-1= t("operations.index.destination_account")
+      p.fw-semibold.mb-0= operation.destination_account.account_number
+
+    .col-12.col-sm-6.col-lg-2
+      p.fw-bold.mb-1 class=operation_amount_class(operation, bank_account)
+        = operation_signed_amount(operation, bank_account)
+      p.text-muted.small.mb-0= l(operation.performed_at, format: :short)
+
+    .col-12.col-sm-6.col-lg-2.text-lg-end
+      = link_to t("operations.index.details"),
+              operation_path(operation, bank_account_id: bank_account.id),
+              data: { turbo_frame: "_top" },
+              class: "btn btn-outline-primary rounded-3 w-100"

@@ -1,107 +1,12 @@
 .container-fluid.min-vh-100.bg-light
   .container.py-5
-    .row
-      .col-12
-        .d-flex.flex-column.flex-md-row.justify-content-between.align-items-md-center.gap-3.mb-4
-          div
-            h2.fw-bold.mb-1= t(".title", number: @bank_account.account_number)
-            p.text-muted.mb-0= t("bank_accounts.index.account_title", number: @bank_account.account_number)
-          = link_to t(".back"), bank_account_path(@bank_account), class: "btn btn-outline-secondary rounded-3"
+    = render "header", bank_account: @bank_account
 
     = turbo_frame_tag "operations_content", data: { turbo_action: "advance" } do
-      .row.justify-content-center.mb-4
-        .col-12.col-xl-10
-          .card.shadow-sm.border-0.rounded-4
-            .card-body.p-4
-              h3.h5.fw-bold.mb-3= t(".filters")
-              - operation_type_options = Operation.operation_types.keys.map { |type| [t("activerecord.operation.types.#{type}"), type] }
-              - sort_options = [[t(".sort_options.date_desc"), "date_desc"], [t(".sort_options.date_asc"), "date_asc"], [t(".sort_options.amount_desc"), "amount_desc"], [t(".sort_options.amount_asc"), "amount_asc"]]
+      = render "filters",
+              bank_account: @bank_account,
+              operation_filters: @operation_filters
 
-              = form_with url: bank_account_operations_path(@bank_account),
-                      method: :get,
-                      data: { turbo_frame: "operations_content", turbo_action: "advance" } do
-                .row.g-3.align-items-end
-                  .col-12.col-md-6.col-xl-3
-                    = label_tag :operation_type, t(".operation_type"), class: "form-label fw-semibold"
-                    = select_tag :operation_type,
-                            options_for_select([[t(".operation_type_all"), ""]] + operation_type_options, @operation_filters[:operation_type]),
-                            class: "form-select rounded-3"
-
-                  .col-12.col-md-6.col-xl-3
-                    = label_tag :sort, t(".sort"), class: "form-label fw-semibold"
-                    = select_tag :sort,
-                            options_for_select(sort_options, @operation_filters[:sort].presence || "date_desc"),
-                            class: "form-select rounded-3"
-
-                  .col-12.col-md-6.col-xl-3
-                    = label_tag :min_amount, t(".amount_from"), class: "form-label fw-semibold"
-                    = number_field_tag :min_amount,
-                            @operation_filters[:min_amount],
-                            step: 0.01,
-                            min: 0,
-                            class: "form-control rounded-3"
-
-                  .col-12.col-md-6.col-xl-3
-                    = label_tag :max_amount, t(".amount_to"), class: "form-label fw-semibold"
-                    = number_field_tag :max_amount,
-                            @operation_filters[:max_amount],
-                            step: 0.01,
-                            min: 0,
-                            class: "form-control rounded-3"
-
-                  .col-12.col-md-6.col-xl-3
-                    = label_tag :date_from, t(".date_from"), class: "form-label fw-semibold"
-                    = date_field_tag :date_from, @operation_filters[:date_from], class: "form-control rounded-3"
-
-                  .col-12.col-md-6.col-xl-3
-                    = label_tag :date_to, t(".date_to"), class: "form-label fw-semibold"
-                    = date_field_tag :date_to, @operation_filters[:date_to], class: "form-control rounded-3"
-
-                  .col-12.col-xl-6
-                    .d-flex.flex-column.flex-sm-row.gap-2
-                      = submit_tag t(".apply_filters"), class: "btn btn-primary rounded-3 flex-fill"
-                      = link_to t(".reset_filters"),
-                              bank_account_operations_path(@bank_account),
-                              data: { turbo_frame: "operations_content", turbo_action: "advance" },
-                              class: "btn btn-outline-secondary rounded-3 flex-fill"
-
-      .row.justify-content-center
-        .col-12.col-xl-10
-          .card.shadow-sm.border-0.rounded-4
-            .card-body.p-4.p-md-5
-              - if @operations.any?
-                .d-flex.flex-column.gap-3
-                  - @operations.each do |operation|
-                    .border.rounded-4.p-3.p-md-4.bg-white
-                      .row.g-3.align-items-center
-                        .col-12.col-lg-4
-                          .d-flex.flex-wrap.align-items-center.gap-2.mb-2
-                            span.badge.bg-light.text-dark= operation.human_operation_type
-                            span.badge class=operation_direction_badge_class(operation, @bank_account)
-                              = operation_direction(operation, @bank_account)
-                          p.text-muted.small.mb-0= operation.description.presence || t(".without_description")
-
-                        .col-12.col-sm-6.col-lg-2
-                          p.text-muted.mb-1= t(".source_account")
-                          p.fw-semibold.mb-0= operation.source_account.account_number
-
-                        .col-12.col-sm-6.col-lg-2
-                          p.text-muted.mb-1= t(".destination_account")
-                          p.fw-semibold.mb-0= operation.destination_account.account_number
-
-                        .col-12.col-sm-6.col-lg-2
-                          p.fw-bold.mb-1 class=operation_amount_class(operation, @bank_account)
-                            = operation_signed_amount(operation, @bank_account)
-                          p.text-muted.small.mb-0= l(operation.performed_at, format: :short)
-
-                        .col-12.col-sm-6.col-lg-2.text-lg-end
-                          = link_to t(".details"),
-                                  operation_path(operation, bank_account_id: @bank_account.id),
-                                  data: { turbo_frame: "_top" },
-                                  class: "btn btn-outline-primary rounded-3 w-100"
-
-                .d-flex.justify-content-center.mt-4
-                  = paginate @operations
-              - else
-                .text-center.py-5
-                  p.text-muted.mb-0= t(".empty")
+      = render "list",
+              operations: @operations,
+              bank_account: @bank_account
