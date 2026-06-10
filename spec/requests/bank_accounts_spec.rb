@@ -17,6 +17,32 @@ RSpec.describe "BankAccounts", type: :request do
       expect(response.body).to include(bank_accounts(:ivan_debit).account_number)
       expect(response.body).not_to include(bank_accounts(:petr_debit).account_number)
     end
+
+    it "paginates current user accounts" do
+      sign_in(users(:one))
+      old_account = users(:one).bank_accounts.create!(
+        account_number: "PAGINATION_OLD",
+        account_type: "debit",
+        created_at: 10.years.ago
+      )
+
+      10.times do |index|
+        users(:one).bank_accounts.create!(
+          account_number: "PAGINATION_NEW_#{index}",
+          account_type: "debit",
+          created_at: Time.zone.local(2030, 1, 1) + index.seconds
+        )
+      end
+
+      get bank_accounts_path
+
+      expect(response.body).to include("PAGINATION_NEW_9")
+      expect(response.body).not_to include(old_account.account_number)
+
+      get bank_accounts_path, params: { page: 2 }
+
+      expect(response.body).to include(old_account.account_number)
+    end
   end
 
   describe "GET /bank_accounts/new" do

@@ -13,14 +13,22 @@ module BankAccounts
     def broadcast_index_update
       Turbo::StreamsChannel.broadcast_update_to(
         [ user, :bank_accounts ],
-        target: "bank_accounts",
+        target: "bank_accounts_list",
         partial: "bank_accounts/accounts_list",
-        locals: { bank_accounts: user.bank_accounts }
+        locals: { bank_accounts: bank_accounts }
       )
     end
 
     private
 
     attr_reader :user
+
+    def bank_accounts
+      user
+        .bank_accounts
+        .order(created_at: :desc)
+        .page(1)
+        .per(Rails.configuration.x.pagination.bank_accounts_per_page)
+    end
   end
 end

@@ -2,8 +2,13 @@
 
 class BankAccountsController < ApplicationController
   before_action :set_bank_account, only: %i[show edit update destroy]
+
   def index
-    @bank_accounts = current_user.bank_accounts
+    @bank_accounts = current_user
+                       .bank_accounts
+                       .order(created_at: :desc)
+                       .page(page_params[:page])
+                       .per(bank_accounts_per_page)
   end
 
   def new
@@ -69,5 +74,13 @@ class BankAccountsController < ApplicationController
 
   def set_bank_account
     @bank_account = current_user.bank_accounts.find(params[:id])
+  end
+
+  def page_params
+    params.permit(:page)
+  end
+
+  def bank_accounts_per_page
+    Rails.configuration.x.pagination.bank_accounts_per_page
   end
 end

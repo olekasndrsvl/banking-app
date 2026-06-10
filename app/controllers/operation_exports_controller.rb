@@ -2,14 +2,12 @@
 
 class OperationExportsController < ApplicationController
   def index
-    @operation_exports = current_user
-                           .operation_exports
-                           .with_attached_file
-                           .order(created_at: :desc)
+    @operation_exports = operation_exports_for(page: page_params[:page])
   end
 
   def create
     @operation_export = current_user.operation_exports.create!(operation_export_attributes)
+    @operation_exports = operation_exports_for(page: 1)
 
     OperationExportJob.perform_later(@operation_export.id)
     respond_to do |format|
@@ -44,6 +42,23 @@ class OperationExportsController < ApplicationController
       period_from: period_from,
       period_to: period_to
     }
+  end
+
+  def operation_exports_for(page:)
+    current_user
+      .operation_exports
+      .with_attached_file
+      .order(created_at: :desc)
+      .page(page)
+      .per(operation_exports_per_page)
+  end
+
+  def page_params
+    params.permit(:page)
+  end
+
+  def operation_exports_per_page
+    Rails.configuration.x.pagination.operation_exports_per_page
   end
 
   def period_from

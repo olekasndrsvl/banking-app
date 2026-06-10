@@ -1,0 +1,8 @@
+- if operation_exports.any?
+  .d-flex.flex-column.gap-3 id="operation_exports"
+    = render operation_exports
+  .d-flex.justify-content-center.mt-4
+    = paginate operation_exports
+- else
+  .text-center.py-5 id="operation_exports_empty"
+    p.text-muted.mb-0= t("operation_exports.index.empty")

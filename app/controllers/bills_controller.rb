@@ -5,8 +5,8 @@ class BillsController < ApplicationController
   before_action :set_editable_bill, only: %i[edit update destroy]
 
   def index
-    @issued_bills = current_user.issued_bills.includes(:payer).order(created_at: :desc)
-    @received_bills = current_user.received_bills.includes(:issuer).order(created_at: :desc)
+    @issued_bills = issued_bills_for(current_user, page: page_params[:issued_page])
+    @received_bills = received_bills_for(current_user, page: page_params[:received_page])
   end
 
   def new
@@ -108,26 +108,36 @@ class BillsController < ApplicationController
     users.compact.uniq(&:id).each do |user|
       Turbo::StreamsChannel.broadcast_update_to(
         [ user, :bills ],
-        target: "issued_bills",
+        target: "issued_bills_list",
         partial: "bills/issued_bills",
         locals: { issued_bills: issued_bills_for(user), viewer: user }
       )
 
       Turbo::StreamsChannel.broadcast_update_to(
         [ user, :bills ],
-        target: "received_bills",
+        target: "received_bills_list",
         partial: "bills/received_bills",
         locals: { received_bills: received_bills_for(user), viewer: user }
       )
     end
   end
 
-  def issued_bills_for(user)
-    user.issued_bills.includes(:payer, :destination_account).order(created_at: :desc)
+  def issued_bills_for(user, page: nil)
+    user
+      .issued_bills
+      .includes(:payer)
+      .order(created_at: :desc)
+      .page(page)
+      .per(bills_per_page)
   end
 
-  def received_bills_for(user)
-    user.received_bills.includes(:issuer, :destination_account).order(created_at: :desc)
+  def received_bills_for(user, page: nil)
+    user
+      .received_bills
+      .includes(:issuer)
+      .order(created_at: :desc)
+      .page(page)
+      .per(bills_per_page)
   end
 
   def set_bill
@@ -184,6 +194,14 @@ class BillsController < ApplicationController
 
   def payment_params
     params.permit(:source_account_id)
+  end
+
+  def page_params
+    params.permit(:issued_page, :received_page)
+  end
+
+  def bills_per_page
+    Rails.configuration.x.pagination.bills_per_page
   end
 
   def bill_id_param

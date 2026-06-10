@@ -21,6 +21,29 @@ RSpec.describe "OperationExports", type: :request do
       expect(response.body.scan(I18n.t("activerecord.operation_export.report_types.operations_history")).size).to eq(1)
       expect(response.body).to include(I18n.l(export.created_at, format: :short))
     end
+
+    it "paginates current user exports" do
+      old_export = create_failed_export(error_message: "Old export", created_at: 10.years.ago)
+      latest_export = nil
+
+      10.times do |index|
+        latest_export = create_failed_export(
+          error_message: "New export #{index}",
+          created_at: Time.zone.local(2030, 1, 1) + index.seconds
+        )
+      end
+
+      sign_in(users(:one))
+
+      get operation_exports_path
+
+      expect(response.body).to include(latest_export.error_message)
+      expect(response.body).not_to include(old_export.error_message)
+
+      get operation_exports_path, params: { page: 2 }
+
+      expect(response.body).to include(old_export.error_message)
+    end
   end
 
   describe "POST /operation_exports" do
@@ -99,5 +122,16 @@ RSpec.describe "OperationExports", type: :request do
         content_type: "text/csv"
       )
     end
+  end
+
+  def create_failed_export(error_message:, created_at:)
+    OperationExport.create!(
+      user: users(:one),
+      status: :failed,
+      trigger_type: :manual,
+      report_type: :operations_history,
+      error_message: error_message,
+      created_at: created_at
+    )
   end
 end

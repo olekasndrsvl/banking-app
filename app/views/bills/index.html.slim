@@ -13,12 +13,20 @@
           .card-body.p-4.p-md-5
             h3.h4.fw-bold.mb-4= t(".issued_by_me")
             = turbo_frame_tag "issued_bills" do
-              = render "issued_bills", issued_bills: @issued_bills, viewer: current_user
+              div id="issued_bills_list"
+                = render "issued_bills", issued_bills: @issued_bills, viewer: current_user
+              - if @issued_bills.any?
+                .d-flex.justify-content-center.mt-4
+                  = paginate @issued_bills, param_name: :issued_page
 
       .col-12.col-lg-6
         .card.shadow-sm.border-0.rounded-4.h-100
           .card-body.p-4.p-md-5
             h3.h4.fw-bold.mb-4= t(".issued_to_me")
             = turbo_frame_tag "received_bills" do
-              = render "received_bills", received_bills: @received_bills, viewer: current_user
+              div id="received_bills_list"
+                = render "received_bills", received_bills: @received_bills, viewer: current_user
+              - if @received_bills.any?
+                .d-flex.justify-content-center.mt-4
+                  = paginate @received_bills, param_name: :received_page
 

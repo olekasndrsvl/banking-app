@@ -16,6 +16,38 @@ RSpec.describe "Bills", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(users(:two).email)
     end
+
+    it "paginates issued and received bills independently" do
+      sign_in(users(:one))
+      old_issued_bill, newest_issued_bill = create_paginated_bills(
+        issuer: users(:one),
+        payer: users(:two),
+        destination_account: bank_accounts(:ivan_debit),
+        prefix: "Issued"
+      )
+      old_received_bill, newest_received_bill = create_paginated_bills(
+        issuer: users(:two),
+        payer: users(:one),
+        destination_account: bank_accounts(:petr_debit),
+        prefix: "Received"
+      )
+
+      get bills_path
+
+      expect(response.body).to include(bill_title(newest_issued_bill))
+      expect(response.body).to include(bill_title(newest_received_bill))
+      expect(response.body).not_to include(bill_title(old_issued_bill))
+      expect(response.body).not_to include(bill_title(old_received_bill))
+
+      get bills_path, params: { issued_page: 2 }
+
+      expect(response.body).to include(bill_title(old_issued_bill))
+      expect(response.body).not_to include(bill_title(old_received_bill))
+
+      get bills_path, params: { received_page: 2 }
+
+      expect(response.body).to include(bill_title(old_received_bill))
+    end
   end
 
   describe "GET /bills/new" do
@@ -299,6 +331,40 @@ RSpec.describe "Bills", type: :request do
       due_date: 3.days.from_now,
       description: "New bill"
     }
+  end
+
+  def create_paginated_bills(issuer:, payer:, destination_account:, prefix:)
+    old_bill = Bill.create!(
+      issuer: issuer,
+      payer: payer,
+      destination_account: destination_account,
+      amount: 100,
+      status: "issued",
+      description: "#{prefix} old",
+      due_date: 3.days.from_now,
+      issued_at: 1.day.ago,
+      created_at: 10.years.ago
+    )
+
+    newest_bill = 10.times.map do |index|
+      Bill.create!(
+        issuer: issuer,
+        payer: payer,
+        destination_account: destination_account,
+        amount: 100 + index,
+        status: "issued",
+        description: "#{prefix} new #{index}",
+        due_date: 3.days.from_now,
+        issued_at: Time.zone.local(2030, 1, 1) + index.seconds,
+        created_at: Time.zone.local(2030, 1, 1) + index.seconds
+      )
+    end.last
+
+    [ old_bill, newest_bill ]
+  end
+
+  def bill_title(bill)
+    I18n.t("bills.bill_card.bill_title", id: bill.id)
   end
 
   def record_invalid_error(attribute, error)

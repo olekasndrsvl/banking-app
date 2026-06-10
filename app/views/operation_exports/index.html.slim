@@ -30,9 +30,5 @@
       .col-12.col-xl-10
         .card.shadow-sm.border-0.rounded-4
           .card-body.p-4.p-md-5
-            .d-flex.flex-column.gap-3 id="operation_exports"
-              = render @operation_exports
-
-            - unless @operation_exports.any?
-              .text-center.py-5 id="operation_exports_empty"
-                p.text-muted.mb-0= t(".empty")
+            = turbo_frame_tag "operation_exports_content", data: { turbo_action: "advance" } do
+              = render "operation_exports/list", operation_exports: @operation_exports
