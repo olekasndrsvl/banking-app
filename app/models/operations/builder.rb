@@ -148,10 +148,9 @@ module Operations
 
     def mark_bill_as_paid!(operation)
       bill.update!(
-        source_account: source_account,
+        source_account_id: source_account.id,
         status: "paid",
-        paid_at: operation.performed_at
-      )
+        paid_at: Time.current)
     end
 
     def validate_payable_bill!(operation)
