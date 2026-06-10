@@ -138,4 +138,4 @@ else
   puts "Password: password"
   puts "Done!"
   ActiveRecord::InternalMetadata[:seeds_executed] = Time.current.to_s
-  end
+end
