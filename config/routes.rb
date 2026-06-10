@@ -14,6 +14,11 @@ Rails.application.routes.draw do
   resources :operations, only: [ :show ]
 
   resources :bills do
+    # Стандартные REST-экшены контроллера уже используются
+    # для управления самим ресурсом Bill.
+    # Оплата не является редактированием счета,
+    # а представляет отдельное доменное действие над существующим счетом,
+    # поэтому вынесена в member route.
     member do
       get :payment
       post :pay
