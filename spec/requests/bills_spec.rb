@@ -346,7 +346,7 @@ RSpec.describe "Bills", type: :request do
       created_at: 10.years.ago
     )
 
-    newest_bill = 10.times.map do |index|
+    newest_bill = bills_per_page.times.map do |index|
       Bill.create!(
         issuer: issuer,
         payer: payer,
@@ -361,6 +361,10 @@ RSpec.describe "Bills", type: :request do
     end.last
 
     [ old_bill, newest_bill ]
+  end
+
+  def bills_per_page
+    Rails.configuration.x.pagination.bills_per_page
   end
 
   def bill_title(bill)
