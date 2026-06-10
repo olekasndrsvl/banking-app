@@ -403,6 +403,7 @@ ru:
       no_source_accounts: "У вас нет активных счетов для оплаты"
       source_account_required: "Выберите счет для оплаты"
       not_payable: "Этот счет нельзя оплатить"
+      bill_wrong_payer: "Неверный пользователь указан в качестве плательщика"
       submit: "Оплатить"
       back: "Назад"
     pay:

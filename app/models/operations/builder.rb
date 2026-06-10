@@ -83,6 +83,7 @@ module Operations
         destination_account.update!(balance: destination_account.balance + amount)
 
         operation.save!
+        mark_bill_as_paid!(operation) if bill_payment?
         operation
       end
 
@@ -141,11 +142,30 @@ module Operations
       end
     end
 
-    def validate_payable_bill!(operation)
-      return if bill.nil? || bill.status == "issued"
+    def bill_payment?
+      operation_type == "bill_payment" && bill.present?
+    end
 
-      operation.errors.add(:base, :bill_not_payable)
-      raise ActiveRecord::RecordInvalid, operation
+    def mark_bill_as_paid!(operation)
+      bill.update!(
+        source_account: source_account,
+        status: "paid",
+        paid_at: operation.performed_at
+      )
+    end
+
+    def validate_payable_bill!(operation)
+      return unless bill_payment?
+
+      unless bill.status == "issued"
+        operation.errors.add(:base, :bill_not_payable)
+        raise ActiveRecord::RecordInvalid, operation
+      end
+
+      unless bill.payer_id == source_account.user_id
+        operation.errors.add(:base, :bill_wrong_payer)
+        raise ActiveRecord::RecordInvalid, operation
+      end
     end
 
     def broadcast_account_update(bank_account)

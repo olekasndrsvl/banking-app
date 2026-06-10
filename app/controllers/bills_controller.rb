@@ -63,10 +63,7 @@ class BillsController < ApplicationController
 
     source_account = current_user.bank_accounts.active.non_system.find(payment_params[:source_account_id])
 
-    Bill.transaction do
-      Operation.bill_payment!(bill: @bill, source_account: source_account)
-      @bill.update!(source_account_id: source_account.id, status: "paid", paid_at: Time.current)
-    end
+    Operation.bill_payment!(bill: @bill, source_account: source_account)
 
     broadcast_bills_update_for(@bill, @bill.issuer, @bill.payer)
     redirect_to bill_path(@bill), notice: t("bills.pay.success")
