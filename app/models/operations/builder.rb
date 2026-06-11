@@ -1,53 +1,58 @@
 module Operations
   class Builder
-    def self.transfer!(source_account:, destination_account:, amount:, description: nil)
+    def self.transfer!(source_account:, destination_account:, amount:, description: nil, notify: true)
       new(
         operation_type: "transfer",
         source_account: source_account,
         destination_account: destination_account,
         amount: amount,
-        description: description
+        description: description,
+        notify: notify
       ).transfer!
     end
 
-    def self.bill_payment!(bill:, source_account:)
+    def self.bill_payment!(bill:, source_account:, notify: true)
       new(
         operation_type: "bill_payment",
         source_account: source_account,
         destination_account: bill.destination_account,
         amount: bill.amount,
         description: I18n.t("operations.bill_payment.description", number: bill.id),
-        bill: bill
+        bill: bill,
+        notify: notify
       ).bill_payment!
     end
 
-    def self.deposit!(destination_account:, amount:, description: nil)
+    def self.deposit!(destination_account:, amount:, description: nil, notify: true)
       new(
         operation_type: "deposit",
         source_account: BankAccount.system_account!,
         destination_account: destination_account,
         amount: amount,
-        description: description
+        description: description,
+        notify: notify
       ).deposit!
     end
 
-    def self.withdraw!(source_account:, amount:, description: nil)
+    def self.withdraw!(source_account:, amount:, description: nil, notify: true)
       new(
         operation_type: "withdrawal",
         source_account: source_account,
         destination_account: BankAccount.system_account!,
         amount: amount,
-        description: description
+        description: description,
+        notify: notify
       ).withdraw!
     end
 
-    def initialize(operation_type:, source_account:, destination_account:, amount:, description:, bill: nil)
+    def initialize(operation_type:, source_account:, destination_account:, amount:, description:, bill: nil, notify: true)
       @operation_type = operation_type
       @source_account = source_account
       @destination_account = destination_account
       @amount = amount.to_d
       @description = description
       @bill = bill
+      @notify = notify
     end
 
     def transfer!
@@ -68,7 +73,7 @@ module Operations
 
     private
 
-    attr_reader :operation_type, :source_account, :destination_account, :amount, :description, :bill
+    attr_reader :operation_type, :source_account, :destination_account, :amount, :description, :bill, :notify
 
     def create!
       operation = Operation.transaction do
@@ -90,7 +95,7 @@ module Operations
       [ operation.source_account, operation.destination_account ].uniq(&:id).each do |bank_account|
         broadcast_account_update(bank_account)
       end
-      notify_operation_created(operation)
+      notify_operation_created(operation) if notify
       operation
     end
 

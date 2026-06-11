@@ -115,7 +115,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_02_205000) do
     t.string "status"
     t.datetime "updated_at", null: false
     t.index ["bill_id"], name: "index_operations_on_bill_id"
+    t.index ["destination_account_id", "amount", "performed_at"], name: "idx_operations_destination_amount_performed"
+    t.index ["destination_account_id", "operation_type"], name: "idx_operations_destination_type"
+    t.index ["destination_account_id", "performed_at", "created_at"], name: "idx_operations_destination_performed_created"
     t.index ["destination_account_id"], name: "index_operations_on_destination_account_id"
+    t.index ["source_account_id", "amount", "performed_at"], name: "idx_operations_source_amount_performed"
+    t.index ["source_account_id", "operation_type"], name: "idx_operations_source_type"
+    t.index ["source_account_id", "performed_at", "created_at"], name: "idx_operations_source_performed_created"
     t.index ["source_account_id"], name: "index_operations_on_source_account_id"
   end
 

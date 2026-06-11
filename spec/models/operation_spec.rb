@@ -14,7 +14,8 @@ RSpec.describe Operation, type: :model do
                              source_account: source_account,
                              destination_account: destination_account,
                              amount: 100,
-                             description: "Test transfer"
+                             description: "Test transfer",
+                             notify: true
                            )
                            .and_return(created_operation)
 
@@ -24,6 +25,32 @@ RSpec.describe Operation, type: :model do
           destination_account: destination_account,
           amount: 100,
           description: "Test transfer"
+        )
+      ).to eq(created_operation)
+    end
+
+    it "delegates notification flag to builder" do
+      source_account = bank_accounts(:ivan_debit)
+      destination_account = bank_accounts(:petr_debit)
+      created_operation = instance_double(described_class)
+
+      expect(builder).to receive(:transfer!)
+                           .with(
+                             source_account: source_account,
+                             destination_account: destination_account,
+                             amount: 100,
+                             description: "Test transfer",
+                             notify: false
+                           )
+                           .and_return(created_operation)
+
+      expect(
+        described_class.transfer!(
+          source_account: source_account,
+          destination_account: destination_account,
+          amount: 100,
+          description: "Test transfer",
+          notify: false
         )
       ).to eq(created_operation)
     end
@@ -38,7 +65,8 @@ RSpec.describe Operation, type: :model do
                            .with(
                              destination_account: destination_account,
                              amount: 100,
-                             description: "Test deposit"
+                             description: "Test deposit",
+                             notify: true
                            )
                            .and_return(created_operation)
 
@@ -61,7 +89,8 @@ RSpec.describe Operation, type: :model do
                            .with(
                              source_account: source_account,
                              amount: 100,
-                             description: "Test withdrawal"
+                             description: "Test withdrawal",
+                             notify: true
                            )
                            .and_return(created_operation)
 
@@ -84,7 +113,8 @@ RSpec.describe Operation, type: :model do
       expect(builder).to receive(:bill_payment!)
                            .with(
                              bill: bill,
-                             source_account: source_account
+                             source_account: source_account,
+                             notify: true
                            )
                            .and_return(created_operation)
 

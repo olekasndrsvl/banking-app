@@ -59,6 +59,21 @@ RSpec.describe Operations::Builder, type: :model do
           )
         )
     end
+
+    it "does not enqueue operation notification when notify is false" do
+      source_account = bank_accounts(:ivan_debit)
+      destination_account = bank_accounts(:petr_debit)
+
+      described_class.transfer!(
+        source_account: source_account,
+        destination_account: destination_account,
+        amount: 100,
+        description: "Test transfer",
+        notify: false
+      )
+
+      expect(notify_job).not_to have_received(:perform_later)
+    end
   end
 
   describe ".deposit!" do

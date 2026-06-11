@@ -23,35 +23,39 @@ class Operation < ApplicationRecord
     I18n.t("activerecord.operation.statuses.#{status}")
   end
 
-  def self.transfer!(source_account:, destination_account:, amount:, description: nil)
+  def self.transfer!(source_account:, destination_account:, amount:, description: nil, notify: true)
     Operations::Builder.transfer!(
       source_account: source_account,
       destination_account: destination_account,
       amount: amount,
-      description: description
+      description: description,
+      notify: notify
     )
   end
 
-  def self.bill_payment!(bill:, source_account:)
+  def self.bill_payment!(bill:, source_account:, notify: true)
     Operations::Builder.bill_payment!(
       bill: bill,
-      source_account: source_account
+      source_account: source_account,
+      notify: notify
     )
   end
 
-  def self.deposit!(destination_account:, amount:, description: nil)
+  def self.deposit!(destination_account:, amount:, description: nil, notify: true)
     Operations::Builder.deposit!(
       destination_account: destination_account,
       amount: amount,
-      description: description
+      description: description,
+      notify: notify
     )
   end
 
-  def self.withdraw!(source_account:, amount:, description: nil)
+  def self.withdraw!(source_account:, amount:, description: nil, notify: true)
     Operations::Builder.withdraw!(
       source_account: source_account,
       amount: amount,
-      description: description
+      description: description,
+      notify: notify
     )
   end
 end
