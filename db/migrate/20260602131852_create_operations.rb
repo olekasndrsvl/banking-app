@@ -12,6 +12,19 @@ class CreateOperations < ActiveRecord::Migration[8.1]
 
 
       t.timestamps
+
+      t.index %i[source_account_id performed_at created_at],
+              name: "idx_operations_source_performed_created"
+      t.index %i[destination_account_id performed_at created_at],
+              name: "idx_operations_destination_performed_created"
+      t.index %i[source_account_id operation_type],
+              name: "idx_operations_source_type"
+      t.index %i[destination_account_id operation_type],
+              name: "idx_operations_destination_type"
+      t.index %i[source_account_id amount performed_at],
+              name: "idx_operations_source_amount_performed"
+      t.index %i[destination_account_id amount performed_at],
+              name: "idx_operations_destination_amount_performed"
     end
   end
 end
