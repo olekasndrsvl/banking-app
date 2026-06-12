@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+
+ARG RUBY_VERSION=4.0.1
+FROM ruby:${RUBY_VERSION}-alpine
+
+WORKDIR /rails
+
+RUN apk add --no-cache \
+    build-base \
+    git \
+    libpq \
+    postgresql-client \
+    postgresql-dev \
+    tzdata \
+    vips \
+    vips-dev \
+    yaml \
+    yaml-dev
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+COPY . .
+
+RUN chmod +x bin/* && \
+    sed -i "s/\r$//g" bin/* && \
+    sed -i 's/ruby\.exe$/ruby/' bin/*
+
+EXPOSE 3000
+
+CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]

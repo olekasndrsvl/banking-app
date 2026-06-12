@@ -1,76 +1,19 @@
-x-rails-env: &rails-env
-  RAILS_ENV: production
-  RAILS_LOG_TO_STDOUT: "1"
-  RAILS_SERVE_STATIC_FILES: "1"
-  SECRET_KEY_BASE: review-secret-key-base-change-me
-  DATABASE_HOST: db
-  DATABASE_PORT: "5432"
-  DATABASE_USERNAME: postgres
-  DATABASE_PASSWORD: postgres
-  DATABASE_NAME: bank_app_production
-  CACHE_DATABASE_NAME: bank_app_production_cache
-  CABLE_DATABASE_NAME: bank_app_production_cable
-  APP_HOST: ${APP_HOST:-localhost}
-  MAIL_FROM: ${MAIL_FROM:-no-reply@example.com}
-  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-MyBank}
-  SMTP_ADDRESS: ${SMTP_ADDRESS:-smtp.postmarkapp.com}
-  SMTP_PORT: ${SMTP_PORT:-587}
-  SMTP_DOMAIN: ${SMTP_DOMAIN:-localhost}
-  SMTP_USERNAME: ${SMTP_USERNAME:-change-me}
-  SMTP_PASSWORD: ${SMTP_PASSWORD:-change-me}
-
-x-rails-app: &rails-app
-  build:
-    context: .
-  environment:
-    <<: *rails-env
-  volumes:
-    - rails_storage:/rails/storage
-
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: bank_app_production
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_USER: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d bank_app_production"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME:-postgres} -d ${POSTGRES_DB:-postgres}"]
       interval: 5s
       timeout: 5s
       retries: 20
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  migrate:
-    <<: *rails-app
-    command: >
-      sh -c "./bin/rails db:prepare &&
-      ./bin/rails db:migrate:cable &&
-      ./bin/rails db:migrate:cache &&
-      (./bin/rails runner \"exit(User.exists?(email: 'ivan@example.com') ? 0 : 1)\"
-      || ./bin/rails db:seed)"
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: "no"
-
-  web:
-    <<: *rails-app
-    command: ./bin/rails server -b 0.0.0.0 -p 3000
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    ports:
-      - "3000:3000"
-
-  worker:
-    <<: *rails-app
-    command: bundle exec rails jobs:work
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-
 volumes:
   postgres_data:
   rails_storage:
+  rails_bundle:
