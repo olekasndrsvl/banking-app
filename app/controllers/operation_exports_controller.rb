@@ -47,7 +47,7 @@ class OperationExportsController < ApplicationController
   def operation_exports_for(page:)
     current_user
       .operation_exports
-      .with_attached_file
+      .includes(:file_attachment)
       .order(created_at: :desc)
       .page(page)
       .per(operation_exports_per_page)
