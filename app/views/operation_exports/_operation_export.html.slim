@@ -27,6 +27,7 @@
       - if operation_export.completed? && operation_export.file.attached?
         = link_to t(".download"),
                 operation_export_path(operation_export),
-                class: "btn btn-outline-primary rounded-3 w-100"
+                class: "btn btn-outline-primary rounded-3 w-100",
+                data: { turbo: false }
       - else
         span.btn.btn-outline-secondary.rounded-3.w-100.disabled= t(".download_unavailable")
