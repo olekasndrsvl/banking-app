@@ -1,4 +1,5 @@
 class BankAccount < ApplicationRecord
+  paginates_per 9
   SYSTEM_ACCOUNT_NUMBER = "SYSTEM_CASH"
   SYSTEM_USER_EMAIL = "system@example.com"
   SYSTEM_USER_PHONE = "70000000000"

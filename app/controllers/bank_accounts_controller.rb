@@ -8,7 +8,6 @@ class BankAccountsController < ApplicationController
                        .bank_accounts
                        .order(created_at: :desc)
                        .page(page_params[:page])
-                       .per(bank_accounts_per_page)
   end
 
   def new
@@ -78,9 +77,5 @@ class BankAccountsController < ApplicationController
 
   def page_params
     params.permit(:page)
-  end
-
-  def bank_accounts_per_page
-    Rails.configuration.x.pagination.bank_accounts_per_page
   end
 end

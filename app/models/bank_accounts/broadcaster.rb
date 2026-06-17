@@ -28,7 +28,6 @@ module BankAccounts
         .bank_accounts
         .order(created_at: :desc)
         .page(1)
-        .per(Rails.configuration.x.pagination.bank_accounts_per_page)
     end
   end
 end

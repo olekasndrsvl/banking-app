@@ -1,4 +1,5 @@
 class Operation < ApplicationRecord
+  paginates_per 10
   enum :operation_type, {
     transfer: "transfer",
     withdrawal: "withdrawal",

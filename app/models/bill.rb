@@ -1,4 +1,5 @@
 class Bill < ApplicationRecord
+  paginates_per 3
   enum :status, {
     paid: "paid",
     issued: "issued",

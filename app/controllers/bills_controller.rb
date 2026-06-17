@@ -128,7 +128,6 @@ class BillsController < ApplicationController
       .includes(:payer)
       .order(created_at: :desc)
       .page(page)
-      .per(bills_per_page)
   end
 
   def received_bills_for(user, page: nil)
@@ -137,7 +136,6 @@ class BillsController < ApplicationController
       .includes(:issuer)
       .order(created_at: :desc)
       .page(page)
-      .per(bills_per_page)
   end
 
   def set_bill
@@ -198,10 +196,6 @@ class BillsController < ApplicationController
 
   def page_params
     params.permit(:issued_page, :received_page)
-  end
-
-  def bills_per_page
-    Rails.configuration.x.pagination.bills_per_page
   end
 
   def bill_id_param

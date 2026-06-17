@@ -364,7 +364,7 @@ RSpec.describe "Bills", type: :request do
   end
 
   def bills_per_page
-    Rails.configuration.x.pagination.bills_per_page
+    Bill.default_per_page
   end
 
   def bill_title(bill)

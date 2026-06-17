@@ -10,7 +10,6 @@ class OperationsController < ApplicationController
                     .includes(:source_account, :destination_account)
     @operations = sort_operations(@operations)
                     .page(page_params[:page])
-                    .per(5)
   end
 
   def new

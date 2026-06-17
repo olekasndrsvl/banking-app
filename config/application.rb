@@ -25,9 +25,5 @@ module BankingApp
     # config.eager_load_paths << Rails.root.join("extras")
     config.active_job.queue_adapter = :delayed_job
     config.i18n.default_locale = :ru
-    config.x.pagination.default_per_page = 9
-    config.x.pagination.bank_accounts_per_page = config.x.pagination.default_per_page
-    config.x.pagination.bills_per_page = 3
-    config.x.pagination.operation_exports_per_page = config.x.pagination.default_per_page
   end
 end

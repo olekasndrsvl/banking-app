@@ -50,15 +50,10 @@ class OperationExportsController < ApplicationController
       .includes(:file_attachment)
       .order(created_at: :desc)
       .page(page)
-      .per(operation_exports_per_page)
   end
 
   def page_params
     params.permit(:page)
-  end
-
-  def operation_exports_per_page
-    Rails.configuration.x.pagination.operation_exports_per_page
   end
 
   def period_from
