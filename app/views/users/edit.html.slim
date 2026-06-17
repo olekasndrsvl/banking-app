@@ -1,15 +1,13 @@
 .container-flex.bg-light.min-vh-100
-  .container.py-5
+  .container.px-3.px-sm-4.py-4.py-md-5
     .row
       .col-12
-        .d-flex.justify-content-between.align-items-center.mb-4
-          h2.fw-bold.mb-0= t(".title")
-          = link_to t(".back"), user_path(current_user), class: "btn btn-outline-secondary rounded-3"
+        h2.fw-bold.mb-4= t(".title")
 
     .row.justify-content-center
       .col-12.col-lg-8
         .card.shadow-sm.border-0.rounded-4
-          .card-body.p-4.p-md-5
+          .card-body.p-3.p-md-5
             = form_with model: @user, local: true do |f|
               - if @user.errors.any?
                 .alert.alert-danger.rounded-3.mb-4
@@ -18,7 +16,7 @@
                     - @user.errors.full_messages.each do |message|
                       li= message
 
-              .row.g-4
+              .row.g-3.g-md-4
                 .col-12.col-md-6
                   = f.label :name, t(".name"), class: "form-label fw-semibold"
                   = f.text_field :name, class: "form-control form-control-lg rounded-3"

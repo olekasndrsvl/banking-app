@@ -1,5 +1,5 @@
 - if bank_accounts.any?
-  .row.g-4
+  .row.g-3.g-md-4
     - bank_accounts.each do |account|
       .col-12.col-md-6.col-xl-4
         = render "bank_accounts/account_card", account: account

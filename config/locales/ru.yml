@@ -40,9 +40,11 @@ ru:
     application:
       nav:
         home: "Главная"
+        accounts: "Мои счета"
         bills: "Счета на оплату"
         files: "Ваши файлы"
         profile: "Профиль"
+        toggle: "Открыть меню"
       actions:
         sign_out: "Выйти"
         sign_in: "Войти"

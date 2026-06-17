@@ -1,6 +1,6 @@
 = turbo_stream_from current_user, :operation_exports
 .container-flex.bg-light.min-vh-100
-  .container.py-5
+  .container.px-3.px-sm-4.py-4.py-md-5
     .row
       .col-12
         .d-flex.flex-column.flex-md-row.justify-content-between.align-items-md-center.gap-3.mb-4
@@ -10,7 +10,7 @@
     .row.justify-content-center.mb-4
       .col-12.col-xl-10
         .card.shadow-sm.border-0.rounded-4
-          .card-body.p-4
+          .card-body.p-3.p-md-4
             h3.h5.fw-bold.mb-3= t(".new_export")
 
             = form_with url: operation_exports_path, method: :post do
@@ -29,6 +29,6 @@
     .row.justify-content-center
       .col-12.col-xl-10
         .card.shadow-sm.border-0.rounded-4
-          .card-body.p-4.p-md-5
+          .card-body.p-3.p-md-5
             = turbo_frame_tag "operation_exports_content", data: { turbo_action: "advance" } do
               = render "operation_exports/list", operation_exports: @operation_exports

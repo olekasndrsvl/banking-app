@@ -12,28 +12,33 @@ html
 
   body.m-0
     .container-fluid.px-0
-      header.d-flex.align-items-center.py-3.border-bottom.px-4
-        = link_to root_path, class: "navbar-brand fw-bold text-decoration-none text-dark" do
-          = t("app.brand")
+      header.bg-white.border-bottom data-controller="navbar"
+        nav.navbar.navbar-expand-lg.py-3.px-3.px-lg-4
+          .container-fluid.px-0
+            = link_to root_path, class: "navbar-brand fw-bold text-decoration-none text-dark me-3" do
+              = t("app.brand")
 
-        ul.nav.ms-4
-          li
-          - if user_signed_in?
-            li
-              = link_to "Мои счета", bank_accounts_path, class: "nav-link px-2"
-            li
-              = link_to t(".nav.bills"), bills_path, class: "nav-link px-2"
-            li
-              = link_to t(".nav.files"), operation_exports_path, class: "nav-link px-2"
-            li
-              = link_to t(".nav.profile"), user_path(session[:user_id]), class: "nav-link px-2"
+            button.navbar-toggler type="button" data-action="click->navbar#toggle" data-navbar-target="button" aria-controls="main-navigation" aria-expanded="false" aria-label=t(".nav.toggle")
+              span.navbar-toggler-icon
 
-        .ms-auto.d-flex.align-items-center.gap-2
-          - if user_signed_in?
-            = link_to t(".actions.sign_out"), session_path, data: { turbo_method: :delete }, class: "btn btn-outline-danger"
-          - else
-            = link_to t(".actions.sign_in"), new_session_path, class: "btn btn-outline-primary"
-            = link_to t(".actions.sign_up"), sign_up_path, class: "btn btn-primary"
+            #main-navigation.collapse.navbar-collapse data-navbar-target="menu"
+              - if user_signed_in?
+                ul.navbar-nav.ms-lg-3.me-lg-auto.mt-3.mt-lg-0
+                  li.nav-item
+                    = link_to t(".nav.accounts"), bank_accounts_path, class: "nav-link"
+                  li.nav-item
+                    = link_to t(".nav.bills"), bills_path, class: "nav-link"
+                  li.nav-item
+                    = link_to t(".nav.files"), operation_exports_path, class: "nav-link"
+                  li.nav-item
+                    = link_to t(".nav.profile"), user_path(session[:user_id]), class: "nav-link"
+
+              .d-flex.flex-column.flex-lg-row.align-items-stretch.align-items-lg-center.gap-2.ms-lg-auto.mt-3.mt-lg-0
+                - if user_signed_in?
+                  = link_to t(".actions.sign_out"), session_path, data: { turbo_method: :delete }, class: "btn btn-outline-danger"
+                - else
+                  = link_to t(".actions.sign_in"), new_session_path, class: "btn btn-outline-primary"
+                  = link_to t(".actions.sign_up"), sign_up_path, class: "btn btn-primary"
 
         #flash
           = render "layouts/flash"
