@@ -1,4 +1,4 @@
-# MyBank
+# FPI Bank
 
 ## Зависимости
 
@@ -151,4 +151,3 @@ bundle exec rubocop
 ./bin/rails db:test:prepare
 bundle exec rspec
 ```
-
