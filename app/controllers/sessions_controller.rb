@@ -8,6 +8,7 @@ class SessionsController < ApplicationController
   end
 
   def create
+    @email = auth_params[:email]
     user = User.find_by(email: auth_params[:email])
 
     unless user&.authenticate(auth_params[:password])

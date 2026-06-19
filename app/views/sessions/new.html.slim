@@ -9,7 +9,7 @@
           = form_with url: session_path, method: :post, local: true do |f|
             .mb-3
               = f.label :email, User.human_attribute_name(:email), class: "form-label fw-semibold"
-              = f.email_field :email, class: "form-control form-control-lg rounded-3", placeholder: t(".email_placeholder"), required: true
+              = f.email_field :email, value: @email, class: "form-control form-control-lg rounded-3", placeholder: t(".email_placeholder"), required: true
 
             .mb-3
               = f.label :password, User.human_attribute_name(:password), class: "form-label fw-semibold"
