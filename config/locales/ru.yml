@@ -476,7 +476,6 @@ ru:
         failed: "Ошибка"
       trigger_types:
         manual: "Вручную"
-        scheduled: "По расписанию"
       report_types:
         operations_history: "История операций"
     errors:
