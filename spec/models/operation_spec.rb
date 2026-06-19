@@ -138,4 +138,14 @@ RSpec.describe Operation, type: :model do
       expect(operations(:transfer_to_petr).human_status).to eq(I18n.t("activerecord.operation.statuses.completed"))
     end
   end
+
+  describe "validations" do
+    it "does not allow the same source and destination account" do
+      operation = operations(:transfer_to_petr).dup
+      operation.destination_account = operation.source_account
+
+      expect(operation).not_to be_valid
+      expect(operation.errors).to be_of_kind(:destination_account, :same_as_source)
+    end
+  end
 end

@@ -143,6 +143,27 @@ RSpec.describe Operations::Builder, type: :model do
   end
 
   describe "validations" do
+    it "raises record invalid when source and destination accounts are the same" do
+      account = bank_accounts(:ivan_debit)
+      initial_balance = account.balance
+
+      expect do
+        expect do
+          described_class.transfer!(
+            source_account: account,
+            destination_account: account,
+            amount: 100,
+            description: "Transfer to the same account"
+          )
+        end.to raise_error(ActiveRecord::RecordInvalid) { |error|
+          expect(error.record.errors).to be_of_kind(:destination_account, :same_as_source)
+        }
+      end.not_to change(Operation, :count)
+
+      expect(account.reload.balance).to eq(initial_balance)
+      expect(notify_job).not_to have_received(:perform_later)
+    end
+
     it "raises record invalid when account is inactive" do
       expect do
         expect do

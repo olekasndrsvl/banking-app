@@ -84,10 +84,10 @@ module Operations
         validate_sufficient_funds!(operation, source_account)
         validate_payable_bill!(operation)
 
+        operation.save!
         source_account.update!(balance: source_account.balance - amount)
         destination_account.update!(balance: destination_account.balance + amount)
 
-        operation.save!
         mark_bill_as_paid!(operation) if bill_payment?
         operation
       end

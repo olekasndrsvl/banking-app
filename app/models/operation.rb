@@ -15,6 +15,7 @@ class Operation < ApplicationRecord
   belongs_to :destination_account, class_name: "BankAccount"
   belongs_to :bill, optional: true
   validates :amount, numericality: { greater_than: 0 }
+  validate :accounts_must_be_different
 
   def human_operation_type
     I18n.t("activerecord.operation.types.#{operation_type}")
@@ -58,5 +59,14 @@ class Operation < ApplicationRecord
       description: description,
       notify: notify
     )
+  end
+
+  private
+
+  def accounts_must_be_different
+    return if source_account_id.blank? || destination_account_id.blank?
+    return if source_account_id != destination_account_id
+
+    errors.add(:destination_account, :same_as_source)
   end
 end

@@ -485,6 +485,8 @@ ru:
           attributes:
             amount:
               insufficient_funds: "превышает доступный баланс"
+            destination_account:
+              same_as_source: "не может совпадать со счетом списания"
             base:
               bill_not_payable: "счет нельзя оплатить"
         operation_export:
