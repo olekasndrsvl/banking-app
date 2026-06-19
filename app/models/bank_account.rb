@@ -20,8 +20,9 @@ class BankAccount < ApplicationRecord
   belongs_to :user
   has_many :outgoing_operations, class_name: "Operation", foreign_key: :source_account_id
   has_many :incoming_operations, class_name: "Operation", foreign_key: :destination_account_id
-  before_validation :set_default_status, on: :create
-  before_create :set_account_number, :init_balance
+  before_validation :set_default_status, :set_account_number, on: :create
+  before_create :init_balance
+  validates :account_number, presence: true, uniqueness: true
   validates :balance, numericality: { greater_than_or_equal_to: 0 }
   validate :account_type_allowed_for_account
 

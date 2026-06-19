@@ -75,7 +75,4 @@ class BankAccountsController < ApplicationController
     @bank_account = current_user.bank_accounts.find(params[:id])
   end
 
-  def page_params
-    params.permit(:page)
-  end
 end

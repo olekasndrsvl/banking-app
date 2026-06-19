@@ -52,10 +52,6 @@ class OperationExportsController < ApplicationController
       .page(page)
   end
 
-  def page_params
-    params.permit(:page)
-  end
-
   def period_from
     parsed_date(:period_from)&.beginning_of_day || 30.days.ago.beginning_of_day
   end

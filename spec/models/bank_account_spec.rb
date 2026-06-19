@@ -59,6 +59,17 @@ RSpec.describe BankAccount, type: :model do
 
       expect(account).not_to be_valid
     end
+
+    it "does not allow duplicate account number" do
+      existing_account = bank_accounts(:ivan_debit)
+      account = users(:two).bank_accounts.build(
+        account_type: "debit",
+        account_number: existing_account.account_number
+      )
+
+      expect(account).not_to be_valid
+      expect(account.errors).to be_of_kind(:account_number, :taken)
+    end
   end
 
   describe ".active" do

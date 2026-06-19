@@ -156,10 +156,6 @@ class OperationsController < ApplicationController
     end
   end
 
-  def page_params
-    params.permit(:page)
-  end
-
   def find_destination_account
     permitted = recipient_params
     case permitted[:recipient_type]

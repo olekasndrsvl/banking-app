@@ -28,4 +28,8 @@ class ApplicationController < ActionController::Base
   def redirect_if_authenticated
     redirect_to bank_accounts_path if user_signed_in?
   end
+
+  def page_params
+    params.permit(:page)
+  end
 end
