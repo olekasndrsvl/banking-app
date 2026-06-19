@@ -6,7 +6,7 @@ class CreateBills < ActiveRecord::Migration[8.1]
       t.references :source_account, foreign_key: { to_table: :bank_accounts }
       t.references :destination_account, null: false, foreign_key: { to_table: :bank_accounts }
       t.decimal :amount
-      t.string :status
+      t.string :status, null: false, default: "issued"
       t.string :description
       t.datetime :paid_at
       t.datetime :due_date

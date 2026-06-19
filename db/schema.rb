@@ -65,7 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_02_205000) do
     t.datetime "paid_at"
     t.bigint "payer_id"
     t.bigint "source_account_id"
-    t.string "status"
+    t.string "status", default: "issued", null: false
     t.datetime "updated_at", null: false
     t.index ["destination_account_id"], name: "index_bills_on_destination_account_id"
     t.index ["issuer_id"], name: "index_bills_on_issuer_id"
