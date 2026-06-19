@@ -91,6 +91,16 @@ RSpec.describe BankAccount, type: :model do
     end
   end
 
+  describe ".active_non_system" do
+    it "returns only active non-system accounts" do
+      accounts = described_class.active_non_system
+
+      expect(accounts).to include(bank_accounts(:ivan_debit))
+      expect(accounts).not_to include(bank_accounts(:petr_savings))
+      expect(accounts).not_to include(bank_accounts(:system))
+    end
+  end
+
   describe ".system_account!" do
     it "returns existing system account" do
       expect { @account = described_class.system_account! }.not_to change(described_class, :count)

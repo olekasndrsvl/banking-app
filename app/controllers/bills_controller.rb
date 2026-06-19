@@ -60,7 +60,7 @@ class BillsController < ApplicationController
   def pay
     return redirect_to bill_path(@bill), alert: t("bills.payment.not_payable") unless @bill.payable_by?(current_user)
 
-    source_account = current_user.bank_accounts.active.non_system.find(payment_params[:source_account_id])
+    source_account = current_user.bank_accounts.active_non_system.find(payment_params[:source_account_id])
 
     Operation.bill_payment!(bill: @bill, source_account: source_account)
 
@@ -153,12 +153,12 @@ class BillsController < ApplicationController
   end
 
   def prepare_payment
-    @source_accounts = current_user.bank_accounts.active.non_system.order(created_at: :desc)
+    @source_accounts = current_user.bank_accounts.active_non_system.order(created_at: :desc)
   end
 
   def prepare_bill_form
-    @payer_account_number = @bill.payer&.bank_accounts&.active&.non_system&.first&.account_number
-    @destination_accounts = current_user.bank_accounts.active.non_system.order(:account_number)
+    @payer_account_number = @bill.payer&.bank_accounts&.active_non_system&.first&.account_number
+    @destination_accounts = current_user.bank_accounts.active_non_system.order(:account_number)
   end
 
   def assign_bill_attributes
@@ -179,15 +179,14 @@ class BillsController < ApplicationController
 
   def find_payer_account(account_number)
     BankAccount
-      .active
-      .non_system
+      .active_non_system
       .joins(:user)
       .merge(User.active)
       .find_by(account_number: account_number)
   end
 
   def find_destination_account(account_id)
-    current_user.bank_accounts.active.non_system.find_by(id: account_id)
+    current_user.bank_accounts.active_non_system.find_by(id: account_id)
   end
 
   def payment_params

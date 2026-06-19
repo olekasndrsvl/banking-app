@@ -169,13 +169,12 @@ class OperationsController < ApplicationController
   def find_other_destination_account(permitted)
     if permitted[:target_account_number].present?
       BankAccount
-        .active
-        .non_system
+        .active_non_system
         .joins(:user)
         .merge(User.active)
         .find_by(account_number: permitted[:target_account_number])
     elsif permitted[:target_phone_number].present?
-      User.active.find_by(phone_number: permitted[:target_phone_number])&.bank_accounts&.active&.non_system&.first
+      User.active.find_by(phone_number: permitted[:target_phone_number])&.bank_accounts&.active_non_system&.first
     end
   end
 

@@ -27,6 +27,7 @@ class BankAccount < ApplicationRecord
   validate :account_type_allowed_for_account
 
   scope :non_system, -> { where.not(account_number: SYSTEM_ACCOUNT_NUMBER) }
+  scope :active_non_system, -> { active.non_system }
 
   def self.system_account!
     find_or_create_by!(account_number: SYSTEM_ACCOUNT_NUMBER) do |account|
