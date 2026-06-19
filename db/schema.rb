@@ -58,7 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_02_205000) do
     t.decimal "amount"
     t.datetime "created_at", null: false
     t.string "description"
-    t.bigint "destination_account_id"
+    t.bigint "destination_account_id", null: false
     t.datetime "due_date"
     t.datetime "issued_at"
     t.bigint "issuer_id", null: false
