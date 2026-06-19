@@ -10,7 +10,9 @@ class Bill < ApplicationRecord
   belongs_to :payer, class_name: "User"
   belongs_to :destination_account, class_name: "BankAccount"
   has_one :payment_operation, class_name: "Operation"
-  validates :amount, numericality: { greater_than_or_equal_to: 0 }
+
+  validates :amount, :status, :issued_at, presence: true
+  validates :amount, numericality: { greater_than: 0 }
 
   def human_status
     I18n.t("activerecord.bill.statuses.#{status}")

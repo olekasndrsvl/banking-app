@@ -2,6 +2,31 @@ require "rails_helper"
 
 RSpec.describe Bill, type: :model do
   describe "validations" do
+    it "requires associations" do
+      bill = bills(:issued_bill)
+
+      %i[issuer payer destination_account].each do |association|
+        bill.public_send("#{association}=", nil)
+
+        expect(bill).not_to be_valid
+
+        bill.reload
+      end
+    end
+
+    it "requires amount, status and issue date" do
+      bill = bills(:issued_bill)
+
+      %i[amount status issued_at].each do |attribute|
+        bill.public_send("#{attribute}=", nil)
+
+        expect(bill).not_to be_valid
+        expect(bill.errors[attribute]).to be_present
+
+        bill.reload
+      end
+    end
+
     it "does not allow unknown status" do
       bill = bills(:issued_bill)
       bill.status = "unknown"
@@ -9,11 +34,14 @@ RSpec.describe Bill, type: :model do
       expect(bill).not_to be_valid
     end
 
-    it "does not allow negative amount" do
+    it "requires a positive amount" do
       bill = bills(:issued_bill)
-      bill.amount = -1
 
-      expect(bill).not_to be_valid
+      [ -1, 0 ].each do |amount|
+        bill.amount = amount
+
+        expect(bill).not_to be_valid
+      end
     end
   end
 
