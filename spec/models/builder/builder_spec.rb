@@ -4,6 +4,36 @@ RSpec.describe Operations::Builder, type: :model do
   let(:notify_job) { class_double(NotifyJob).as_stubbed_const }
   let(:turbo_streams_channel) { class_double(Turbo::StreamsChannel).as_stubbed_const }
   let(:bank_accounts_broadcaster) { class_double(BankAccounts::Broadcaster).as_stubbed_const }
+  let(:ivan) { FactoryBot.create(:user, name: "Ivan Ivanov") }
+  let(:petr) { FactoryBot.create(:user, name: "Petr Petrov") }
+  let(:ivan_debit) { FactoryBot.create(:bank_account, user: ivan, account_type: "debit", balance: 2000) }
+  let(:ivan_savings) { FactoryBot.create(:bank_account, user: ivan, account_type: "savings", balance: 2000) }
+  let(:petr_debit) { FactoryBot.create(:bank_account, user: petr, account_type: "debit", balance: 4200) }
+  let(:petr_savings) do
+    FactoryBot.create(:bank_account, :inactive, user: petr, account_type: "savings", balance: 2500)
+  end
+  let!(:system_account) { FactoryBot.create(:bank_account, :system) }
+  let(:issued_bill) do
+    FactoryBot.create(
+      :bill,
+      issuer: ivan,
+      payer: petr,
+      destination_account: ivan_debit,
+      amount: 1250
+    )
+  end
+  let(:paid_bill) do
+    FactoryBot.create(
+      :bill,
+      issuer: petr,
+      payer: ivan,
+      destination_account: petr_debit,
+      source_account_id: ivan_savings.id,
+      amount: 700,
+      status: "paid",
+      paid_at: Time.current
+    )
+  end
 
   before do
     allow(notify_job).to receive(:perform_later)
@@ -13,8 +43,8 @@ RSpec.describe Operations::Builder, type: :model do
 
   describe ".transfer!" do
     it "creates transfer operation and moves money between accounts" do
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
 
       expect do
         @operation = described_class.transfer!(
@@ -35,8 +65,8 @@ RSpec.describe Operations::Builder, type: :model do
     end
 
     it "enqueues operation notification after successful transaction" do
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
 
       operation = described_class.transfer!(
         source_account: source_account,
@@ -61,8 +91,8 @@ RSpec.describe Operations::Builder, type: :model do
     end
 
     it "does not enqueue operation notification when notify is false" do
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
 
       described_class.transfer!(
         source_account: source_account,
@@ -78,7 +108,7 @@ RSpec.describe Operations::Builder, type: :model do
 
   describe ".deposit!" do
     it "creates deposit operation from system account" do
-      destination_account = bank_accounts(:ivan_debit)
+      destination_account = ivan_debit
 
       expect do
         @operation = described_class.deposit!(
@@ -90,7 +120,7 @@ RSpec.describe Operations::Builder, type: :model do
         .and change { destination_account.reload.balance }.by(100)
 
       expect(@operation.operation_type).to eq("deposit")
-      expect(@operation.source_account).to eq(bank_accounts(:system))
+      expect(@operation.source_account).to eq(system_account)
       expect(@operation.destination_account).to eq(destination_account)
       expect(@operation.amount).to eq(100)
       expect(@operation.status).to eq("completed")
@@ -99,7 +129,7 @@ RSpec.describe Operations::Builder, type: :model do
 
   describe ".withdraw!" do
     it "creates withdrawal operation to system account" do
-      source_account = bank_accounts(:ivan_debit)
+      source_account = ivan_debit
 
       expect do
         @operation = described_class.withdraw!(
@@ -112,7 +142,7 @@ RSpec.describe Operations::Builder, type: :model do
 
       expect(@operation.operation_type).to eq("withdrawal")
       expect(@operation.source_account).to eq(source_account)
-      expect(@operation.destination_account).to eq(bank_accounts(:system))
+      expect(@operation.destination_account).to eq(system_account)
       expect(@operation.amount).to eq(100)
       expect(@operation.status).to eq("completed")
     end
@@ -120,8 +150,8 @@ RSpec.describe Operations::Builder, type: :model do
 
   describe ".bill_payment!" do
     it "creates bill payment operation and moves money to bill destination account" do
-      bill = bills(:issued_bill)
-      source_account = bank_accounts(:petr_debit)
+      bill = issued_bill
+      source_account = petr_debit
       destination_account = bill.destination_account
 
       expect do
@@ -144,7 +174,7 @@ RSpec.describe Operations::Builder, type: :model do
 
   describe "validations" do
     it "raises record invalid when source and destination accounts are the same" do
-      account = bank_accounts(:ivan_debit)
+      account = ivan_debit
       initial_balance = account.balance
 
       expect do
@@ -168,8 +198,8 @@ RSpec.describe Operations::Builder, type: :model do
       expect do
         expect do
           described_class.transfer!(
-            source_account: bank_accounts(:petr_savings),
-            destination_account: bank_accounts(:ivan_debit),
+            source_account: petr_savings,
+            destination_account: ivan_debit,
             amount: 100,
             description: "Transfer from inactive account"
           )
@@ -182,13 +212,13 @@ RSpec.describe Operations::Builder, type: :model do
     end
 
     it "raises record invalid when source account has insufficient funds" do
-      source_account = bank_accounts(:ivan_debit)
+      source_account = ivan_debit
 
       expect do
         expect do
           described_class.transfer!(
             source_account: source_account,
-            destination_account: bank_accounts(:petr_debit),
+            destination_account: petr_debit,
             amount: source_account.balance + 1,
             description: "Transfer with insufficient funds"
           )
@@ -204,8 +234,8 @@ RSpec.describe Operations::Builder, type: :model do
       expect do
         expect do
           described_class.bill_payment!(
-            bill: bills(:paid_bill),
-            source_account: bank_accounts(:ivan_savings)
+            bill: paid_bill,
+            source_account: ivan_savings
           )
         end.to raise_error(ActiveRecord::RecordInvalid) { |error|
           expect(error.record.errors).to be_of_kind(:base, :bill_not_payable)

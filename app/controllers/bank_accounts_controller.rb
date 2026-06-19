@@ -37,7 +37,7 @@ class BankAccountsController < ApplicationController
   rescue ActiveRecord::RecordInvalid => e
     @bank_account.errors.merge!(e.record.errors)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
-    render :edit, status: :unprocessable_entity
+    render :edit, status: :unprocessable_content
   end
 
   def create
@@ -46,7 +46,7 @@ class BankAccountsController < ApplicationController
       BankAccounts::Broadcaster.broadcast_index_update_for(current_user)
       redirect_to bank_accounts_path, notice: t("bank_accounts.create.account_create_success")
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -73,6 +73,5 @@ class BankAccountsController < ApplicationController
 
   def set_bank_account
     @bank_account = current_user.bank_accounts.find(params[:id])
-  end
-
+    end
 end

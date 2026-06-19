@@ -13,7 +13,7 @@ class SessionsController < ApplicationController
 
     unless user&.authenticate(auth_params[:password])
       flash.now[:alert] = t("sessions.create.invalid_credentials")
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
       return
     end
 
@@ -22,7 +22,7 @@ class SessionsController < ApplicationController
       redirect_to bank_accounts_path
     else
       flash.now[:alert] = t("sessions.create.inactive_account")
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 

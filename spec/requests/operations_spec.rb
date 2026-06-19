@@ -1,75 +1,128 @@
 require "rails_helper"
 
 RSpec.describe "Operations", type: :request do
+  let(:ivan) do
+    FactoryBot.create(:user, name: "Ivan Ivanov", email: "ivan@example.com", phone_number: "79000000001")
+  end
+  let(:petr) do
+    FactoryBot.create(:user, name: "Petr Petrov", email: "petr@example.com", phone_number: "79000000002")
+  end
+  let(:unrelated_user) { FactoryBot.create(:user, name: "Unrelated User") }
+  let(:system_account) { FactoryBot.create(:bank_account, :system) }
+  let(:ivan_debit) do
+    FactoryBot.create(:bank_account, user: ivan, account_type: "debit", balance: 1786)
+  end
+  let(:ivan_savings) do
+    FactoryBot.create(:bank_account, user: ivan, account_type: "savings", balance: 3287)
+  end
+  let(:petr_debit) do
+    FactoryBot.create(:bank_account, user: petr, account_type: "debit", balance: 4200)
+  end
+  let(:transfer_to_petr) do
+    FactoryBot.create(
+      :operation,
+      source_account: ivan_debit,
+      destination_account: petr_debit,
+      amount: 500,
+      description: "Test transfer",
+      performed_at: 3.hours.ago
+    )
+  end
+  let(:deposit_to_ivan) do
+    FactoryBot.create(
+      :operation,
+      :deposit,
+      source_account: system_account,
+      destination_account: ivan_debit,
+      amount: 1000,
+      description: "ATM deposit",
+      performed_at: 1.hour.ago
+    )
+  end
+  let(:withdrawal_from_petr) do
+    FactoryBot.create(
+      :operation,
+      :withdrawal,
+      source_account: petr_debit,
+      destination_account: system_account,
+      amount: 300,
+      description: "Cash withdrawal"
+    )
+  end
+
   describe "GET /bank_accounts/:bank_account_id/operations" do
     it "redirects guest to sign in page" do
-      get bank_account_operations_path(bank_accounts(:ivan_debit))
+      get bank_account_operations_path(ivan_debit)
 
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "renders operations for current user bank account" do
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      get bank_account_operations_path(bank_accounts(:ivan_debit))
+      it "renders operations for current user bank account" do
+        transfer_to_petr
+        withdrawal_from_petr
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(operations(:transfer_to_petr).description)
-      expect(response.body).not_to include(operations(:withdrawal_from_petr).description)
-    end
+        get bank_account_operations_path(ivan_debit)
 
-    it "filters operations by type" do
-      sign_in(users(:one))
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(transfer_to_petr.description)
+        expect(response.body).not_to include(withdrawal_from_petr.description)
+      end
 
-      get bank_account_operations_path(bank_accounts(:ivan_debit)), params: { operation_type: "deposit" }
+      it "filters operations by type" do
+        deposit_to_ivan
+        transfer_to_petr
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(operations(:deposit_to_ivan).description)
-      expect(response.body).not_to include(operations(:transfer_to_petr).description)
-    end
+        get bank_account_operations_path(ivan_debit), params: { operation_type: "deposit" }
 
-    it "filters operations by amount" do
-      sign_in(users(:one))
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(deposit_to_ivan.description)
+        expect(response.body).not_to include(transfer_to_petr.description)
+      end
 
-      get bank_account_operations_path(bank_accounts(:ivan_debit)), params: { min_amount: 900 }
+      it "filters operations by amount" do
+        deposit_to_ivan
+        transfer_to_petr
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(operations(:deposit_to_ivan).description)
-      expect(response.body).not_to include(operations(:transfer_to_petr).description)
-    end
+        get bank_account_operations_path(ivan_debit), params: { min_amount: 900 }
 
-    it "does not allow access to another user's bank account" do
-      sign_in(users(:one))
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(deposit_to_ivan.description)
+        expect(response.body).not_to include(transfer_to_petr.description)
+      end
 
-      get bank_account_operations_path(bank_accounts(:petr_debit))
+      it "does not allow access to another user's bank account" do
+        get bank_account_operations_path(petr_debit)
 
-      expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 
   describe "GET /bank_accounts/:bank_account_id/operations/new" do
-    it "renders new operation form" do
-      sign_in(users(:one))
+    before { sign_in(ivan) }
 
-      get new_bank_account_operation_path(bank_accounts(:ivan_debit))
+    it "renders new operation form" do
+      get new_bank_account_operation_path(ivan_debit)
 
       expect(response).to have_http_status(:ok)
     end
 
     it "does not allow creating operation from another user's account" do
-      sign_in(users(:one))
-
-      get new_bank_account_operation_path(bank_accounts(:petr_debit))
+      get new_bank_account_operation_path(petr_debit)
 
       expect(response).to have_http_status(:not_found)
     end
   end
 
   describe "POST /bank_accounts/:bank_account_id/operations" do
+    before { sign_in(ivan) }
+
     it "creates transfer to current user's account" do
-      sign_in(users(:one))
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:ivan_savings)
+      source_account = ivan_debit
+      destination_account = ivan_savings
 
       expect(Operation).to receive(:transfer!)
                              .with(
@@ -90,9 +143,8 @@ RSpec.describe "Operations", type: :request do
     end
 
     it "creates transfer to other user by account number" do
-      sign_in(users(:one))
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
 
       expect(Operation).to receive(:transfer!)
                              .with(
@@ -113,9 +165,8 @@ RSpec.describe "Operations", type: :request do
     end
 
     it "creates transfer to other user by phone number" do
-      sign_in(users(:one))
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
 
       expect(Operation).to receive(:transfer!)
                              .with(
@@ -136,8 +187,7 @@ RSpec.describe "Operations", type: :request do
     end
 
     it "creates withdrawal" do
-      sign_in(users(:one))
-      source_account = bank_accounts(:ivan_debit)
+      source_account = ivan_debit
 
       expect(Operation).to receive(:withdraw!)
                              .with(
@@ -158,13 +208,11 @@ RSpec.describe "Operations", type: :request do
     end
 
     it "renders form with invalid operation type" do
-      sign_in(users(:one))
-
       expect(Operation).not_to receive(:transfer!)
       expect(Operation).not_to receive(:withdraw!)
 
       expect do
-        post bank_account_operations_path(bank_accounts(:ivan_debit)), params: {
+        post bank_account_operations_path(ivan_debit), params: {
           operation: {
             operation_type: "deposit",
             amount: 100,
@@ -173,28 +221,25 @@ RSpec.describe "Operations", type: :request do
         }
       end.not_to change(Operation, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(flash[:alert]).to eq(I18n.t("operations.create.invalid_operation_type"))
     end
 
     it "renders form when destination account is not found" do
-      sign_in(users(:one))
-
       expect(Operation).not_to receive(:transfer!)
 
       expect do
-        post bank_account_operations_path(bank_accounts(:ivan_debit)), params: {
+        post bank_account_operations_path(ivan_debit), params: {
           operation: transfer_params(recipient_type: "other", target_account_number: "UNKNOWN")
         }
       end.not_to change(Operation, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(flash[:alert]).to eq(I18n.t("operations.create.destination_not_found"))
     end
 
     it "renders form when destination account is the same as source account" do
-      sign_in(users(:one))
-      account = bank_accounts(:ivan_debit)
+      account = ivan_debit
 
       expect(Operation).not_to receive(:transfer!)
 
@@ -207,14 +252,13 @@ RSpec.describe "Operations", type: :request do
         }
       end.not_to change(Operation, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(flash[:alert]).to eq(I18n.t("operations.create.same_account"))
     end
 
     it "renders form when source account has insufficient funds" do
-      sign_in(users(:one))
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:ivan_savings)
+      source_account = ivan_debit
+      destination_account = ivan_savings
 
       expect(Operation).to receive(:transfer!)
                              .with(
@@ -233,13 +277,11 @@ RSpec.describe "Operations", type: :request do
         )
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "does not allow creating operation from another user's account" do
-      sign_in(users(:one))
-
-      post bank_account_operations_path(bank_accounts(:petr_debit)), params: {
+      post bank_account_operations_path(petr_debit), params: {
         operation: {
           operation_type: "withdrawal",
           amount: 100,
@@ -252,29 +294,31 @@ RSpec.describe "Operations", type: :request do
   end
 
   describe "GET /operations/:id" do
-    it "renders operation for related user" do
-      sign_in(users(:one))
+    context "when current user is related to operation" do
+      before { sign_in(ivan) }
 
-      get operation_path(operations(:transfer_to_petr), bank_account_id: bank_accounts(:ivan_debit).id)
+      it "renders operation" do
+        get operation_path(transfer_to_petr, bank_account_id: ivan_debit.id)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(operations(:transfer_to_petr).description)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(transfer_to_petr.description)
+      end
+
+      it "uses user related account when bank account param is missing" do
+        get operation_path(transfer_to_petr)
+
+        expect(response).to have_http_status(:ok)
+      end
     end
 
-    it "uses user related account when bank account param is missing" do
-      sign_in(users(:one))
+    context "when current user is unrelated to operation" do
+      before { sign_in(unrelated_user) }
 
-      get operation_path(operations(:transfer_to_petr))
+      it "does not allow access" do
+        get operation_path(transfer_to_petr)
 
-      expect(response).to have_http_status(:ok)
-    end
-
-    it "does not allow access to unrelated operation" do
-      sign_in(users(:four))
-
-      get operation_path(operations(:transfer_to_petr))
-
-      expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 

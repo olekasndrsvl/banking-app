@@ -1,9 +1,11 @@
 require "rails_helper"
 
 RSpec.describe OperationExport, type: :model do
+  let(:ivan) { FactoryBot.create(:user, name: "Ivan Ivanov") }
+
   describe "defaults" do
     it "uses pending manual operations history export by default" do
-      export = described_class.create!(user: users(:one))
+      export = FactoryBot.create(:operation_export, user: ivan)
 
       expect(export).to be_pending
       expect(export).to be_manual
@@ -14,7 +16,7 @@ RSpec.describe OperationExport, type: :model do
   describe "validations" do
     it "does not allow period end before period start" do
       export = described_class.new(
-        user: users(:one),
+        user: ivan,
         period_from: Time.current,
         period_to: 1.day.ago
       )

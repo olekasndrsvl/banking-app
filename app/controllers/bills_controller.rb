@@ -22,7 +22,7 @@ class BillsController < ApplicationController
       redirect_to @bill, notice: t("bills.create.success")
     else
       prepare_bill_form
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -43,7 +43,7 @@ class BillsController < ApplicationController
     else
       prepare_bill_form
       flash.now[:alert] = @bill.errors.full_messages.to_sentence
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -70,12 +70,12 @@ class BillsController < ApplicationController
   rescue ActiveRecord::RecordNotFound
     prepare_payment
     flash.now[:alert] = t("bills.payment.source_account_required")
-    render :payment, status: :unprocessable_entity
+    render :payment, status: :unprocessable_content
 
   rescue ActiveRecord::RecordInvalid => e
     prepare_payment
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
-    render :payment, status: :unprocessable_entity
+    render :payment, status: :unprocessable_content
   end
 
   def payment

@@ -1,35 +1,44 @@
 require "rails_helper"
 
 RSpec.describe BankAccount, type: :model do
-  describe "callbacks" do
-    it "sets default status on create" do
-      account = users(:one).bank_accounts.create!(account_type: "debit")
+  let(:ivan) { FactoryBot.create(:user, name: "Ivan Ivanov") }
+  let(:petr) { FactoryBot.create(:user, name: "Petr Petrov") }
+  let(:anna) { FactoryBot.create(:user, :inactive, name: "Anna Smirnova") }
+  let(:ivan_debit) { FactoryBot.create(:bank_account, user: ivan, account_type: "debit") }
+  let(:petr_savings) { FactoryBot.create(:bank_account, :inactive, user: petr, account_type: "savings") }
+  let(:anna_debit) { FactoryBot.create(:bank_account, user: anna, account_type: "debit") }
+  let(:system_account) { FactoryBot.create(:bank_account, :system) }
 
+  describe "callbacks" do
+    let(:account_type) { "debit" }
+    let(:account) { FactoryBot.create(:bank_account, user: ivan, account_type: account_type) }
+
+    it "sets default status on create" do
       expect(account.status).to eq("active")
     end
 
     it "generates account number on create" do
-      account = users(:one).bank_accounts.create!(account_type: "debit")
-
       expect(account.account_number).to match(/\A40817\d{15}\z/)
     end
 
-    it "initializes balance on create" do
-      account = users(:one).bank_accounts.create!(account_type: "savings")
+    context "with a savings account" do
+      let(:account_type) { "savings" }
 
-      expect(account.balance).to eq(0)
+      it "initializes balance on create" do
+        expect(account.balance).to eq(0)
+      end
     end
   end
 
   describe "validations" do
     it "does not allow unknown account type" do
-      account = users(:one).bank_accounts.build(account_type: "unknown")
+      account = ivan.bank_accounts.build(account_type: "unknown")
 
       expect(account).not_to be_valid
     end
 
     it "does not allow unknown status" do
-      account = bank_accounts(:ivan_debit)
+      account = ivan_debit
       account.status = "blocked"
 
       expect(account).not_to be_valid
@@ -37,32 +46,32 @@ RSpec.describe BankAccount, type: :model do
 
     it "allows user account types for regular account" do
       (described_class.account_types.keys - [ described_class::SYSTEM_ACCOUNT_TYPE ]).each do |account_type|
-        account = users(:one).bank_accounts.build(account_type: account_type)
+        account = ivan.bank_accounts.build(account_type: account_type)
 
         expect(account).to be_valid
       end
     end
 
     it "does not allow system type for regular account" do
-      account = users(:one).bank_accounts.build(account_type: "system")
+      account = ivan.bank_accounts.build(account_type: "system")
 
       expect(account).not_to be_valid
     end
 
     it "allows system type for system account" do
-      expect(bank_accounts(:system)).to be_valid
+      expect(system_account).to be_valid
     end
 
     it "does not allow negative balance" do
-      account = bank_accounts(:ivan_debit)
+      account = ivan_debit
       account.balance = -1
 
       expect(account).not_to be_valid
     end
 
     it "does not allow duplicate account number" do
-      existing_account = bank_accounts(:ivan_debit)
-      account = users(:two).bank_accounts.build(
+      existing_account = ivan_debit
+      account = petr.bank_accounts.build(
         account_type: "debit",
         account_number: existing_account.account_number
       )
@@ -76,8 +85,8 @@ RSpec.describe BankAccount, type: :model do
     it "returns only active accounts" do
       accounts = described_class.active
 
-      expect(accounts).to include(bank_accounts(:ivan_debit))
-      expect(accounts).not_to include(bank_accounts(:petr_savings))
+      expect(accounts).to include(ivan_debit)
+      expect(accounts).not_to include(petr_savings)
     end
   end
 
@@ -85,9 +94,9 @@ RSpec.describe BankAccount, type: :model do
     it "excludes system account" do
       accounts = described_class.non_system
 
-      expect(accounts).to include(bank_accounts(:ivan_debit))
-      expect(accounts).to include(bank_accounts(:anna_debit))
-      expect(accounts).not_to include(bank_accounts(:system))
+      expect(accounts).to include(ivan_debit)
+      expect(accounts).to include(anna_debit)
+      expect(accounts).not_to include(system_account)
     end
   end
 
@@ -95,37 +104,39 @@ RSpec.describe BankAccount, type: :model do
     it "returns only active non-system accounts" do
       accounts = described_class.active_non_system
 
-      expect(accounts).to include(bank_accounts(:ivan_debit))
-      expect(accounts).not_to include(bank_accounts(:petr_savings))
-      expect(accounts).not_to include(bank_accounts(:system))
+      expect(accounts).to include(ivan_debit)
+      expect(accounts).not_to include(petr_savings)
+      expect(accounts).not_to include(system_account)
     end
   end
 
   describe ".system_account!" do
     it "returns existing system account" do
+      existing_account = system_account
+
       expect { @account = described_class.system_account! }.not_to change(described_class, :count)
 
-      expect(@account).to eq(bank_accounts(:system))
+      expect(@account).to eq(existing_account)
     end
   end
 
   describe "#active?" do
     it "checks status" do
-      expect(bank_accounts(:ivan_debit)).to be_active
-      expect(bank_accounts(:petr_savings)).not_to be_active
+      expect(ivan_debit).to be_active
+      expect(petr_savings).not_to be_active
     end
   end
 
   describe "#system?" do
     it "checks account number" do
-      expect(bank_accounts(:system)).to be_system
-      expect(bank_accounts(:ivan_debit)).not_to be_system
+      expect(system_account).to be_system
+      expect(ivan_debit).not_to be_system
     end
   end
 
   describe "#human_status" do
     it "returns localized status" do
-      expect(bank_accounts(:ivan_debit).human_status).to eq(I18n.t("activerecord.bank_account.statuses.active"))
+      expect(ivan_debit.human_status).to eq(I18n.t("activerecord.bank_account.statuses.active"))
     end
   end
 end

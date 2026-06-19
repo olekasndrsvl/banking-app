@@ -2,11 +2,21 @@ require "rails_helper"
 
 RSpec.describe Operation, type: :model do
   let(:builder) { class_double(Operations::Builder).as_stubbed_const }
+  let(:ivan) { FactoryBot.create(:user, name: "Ivan Ivanov") }
+  let(:petr) { FactoryBot.create(:user, name: "Petr Petrov") }
+  let(:ivan_debit) { FactoryBot.create(:bank_account, user: ivan, account_type: "debit") }
+  let(:petr_debit) { FactoryBot.create(:bank_account, user: petr, account_type: "debit") }
+  let(:issued_bill) do
+    FactoryBot.create(:bill, issuer: ivan, payer: petr, destination_account: ivan_debit)
+  end
+  let(:transfer_to_petr) do
+    FactoryBot.create(:operation, source_account: ivan_debit, destination_account: petr_debit)
+  end
 
   describe ".transfer!" do
     it "delegates transfer creation to builder" do
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
       created_operation = instance_double(described_class)
 
       expect(builder).to receive(:transfer!)
@@ -30,8 +40,8 @@ RSpec.describe Operation, type: :model do
     end
 
     it "delegates notification flag to builder" do
-      source_account = bank_accounts(:ivan_debit)
-      destination_account = bank_accounts(:petr_debit)
+      source_account = ivan_debit
+      destination_account = petr_debit
       created_operation = instance_double(described_class)
 
       expect(builder).to receive(:transfer!)
@@ -58,7 +68,7 @@ RSpec.describe Operation, type: :model do
 
   describe ".deposit!" do
     it "delegates deposit creation to builder" do
-      destination_account = bank_accounts(:ivan_debit)
+      destination_account = ivan_debit
       created_operation = instance_double(described_class)
 
       expect(builder).to receive(:deposit!)
@@ -82,7 +92,7 @@ RSpec.describe Operation, type: :model do
 
   describe ".withdraw!" do
     it "delegates withdrawal creation to builder" do
-      source_account = bank_accounts(:ivan_debit)
+      source_account = ivan_debit
       created_operation = instance_double(described_class)
 
       expect(builder).to receive(:withdraw!)
@@ -106,8 +116,8 @@ RSpec.describe Operation, type: :model do
 
   describe ".bill_payment!" do
     it "delegates bill payment creation to builder" do
-      bill = bills(:issued_bill)
-      source_account = bank_accounts(:petr_debit)
+      bill = issued_bill
+      source_account = petr_debit
       created_operation = instance_double(described_class)
 
       expect(builder).to receive(:bill_payment!)
@@ -129,19 +139,19 @@ RSpec.describe Operation, type: :model do
 
   describe "#human_operation_type" do
     it "returns localized type" do
-      expect(operations(:transfer_to_petr).human_operation_type).to eq(I18n.t("activerecord.operation.types.transfer"))
+      expect(transfer_to_petr.human_operation_type).to eq(I18n.t("activerecord.operation.types.transfer"))
     end
   end
 
   describe "#human_status" do
     it "returns localized status" do
-      expect(operations(:transfer_to_petr).human_status).to eq(I18n.t("activerecord.operation.statuses.completed"))
+      expect(transfer_to_petr.human_status).to eq(I18n.t("activerecord.operation.statuses.completed"))
     end
   end
 
   describe "validations" do
     it "does not allow the same source and destination account" do
-      operation = operations(:transfer_to_petr).dup
+      operation = transfer_to_petr.dup
       operation.destination_account = operation.source_account
 
       expect(operation).not_to be_valid

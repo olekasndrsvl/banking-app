@@ -1,6 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "OperationExports", type: :request do
+  let(:ivan) { FactoryBot.create(:user, name: "Ivan Ivanov") }
+  let(:petr) { FactoryBot.create(:user, name: "Petr Petrov") }
+
   describe "GET /operation_exports" do
     it "redirects guest to sign in page" do
       get operation_exports_path
@@ -8,48 +11,49 @@ RSpec.describe "OperationExports", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "renders exports for current user" do
-      export = OperationExport.create!(user: users(:one))
-      OperationExport.create!(user: users(:two))
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      get operation_exports_path
+      it "renders exports for current user" do
+        export = FactoryBot.create(:operation_export, user: ivan)
+        FactoryBot.create(:operation_export, user: petr)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(I18n.t("operation_exports.index.title"))
-      expect(response.body).to include(I18n.t("activerecord.operation_export.statuses.pending"))
-      expect(response.body.scan(I18n.t("activerecord.operation_export.report_types.operations_history")).size).to eq(1)
-      expect(response.body).to include(I18n.l(export.created_at, format: :short))
-    end
+        get operation_exports_path
 
-    it "paginates current user exports" do
-      old_export = create_failed_export(error_message: "Old export", created_at: 10.years.ago)
-      latest_export = nil
-
-      10.times do |index|
-        latest_export = create_failed_export(
-          error_message: "New export #{index}",
-          created_at: Time.zone.local(2030, 1, 1) + index.seconds
-        )
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(I18n.t("operation_exports.index.title"))
+        expect(response.body).to include(I18n.t("activerecord.operation_export.statuses.pending"))
+        expect(response.body.scan(I18n.t("activerecord.operation_export.report_types.operations_history")).size).to eq(1)
+        expect(response.body).to include(I18n.l(export.created_at, format: :short))
       end
 
-      sign_in(users(:one))
+      it "paginates current user exports" do
+        old_export = create_failed_export(error_message: "Old export", created_at: 10.years.ago)
+        latest_export = nil
 
-      get operation_exports_path
+        10.times do |index|
+          latest_export = create_failed_export(
+            error_message: "New export #{index}",
+            created_at: Time.zone.local(2030, 1, 1) + index.seconds
+          )
+        end
 
-      expect(response.body).to include(latest_export.error_message)
-      expect(response.body).not_to include(old_export.error_message)
+        get operation_exports_path
 
-      get operation_exports_path, params: { page: 2 }
+        expect(response.body).to include(latest_export.error_message)
+        expect(response.body).not_to include(old_export.error_message)
 
-      expect(response.body).to include(old_export.error_message)
+        get operation_exports_path, params: { page: 2 }
+
+        expect(response.body).to include(old_export.error_message)
+      end
     end
   end
 
   describe "POST /operation_exports" do
-    it "creates export and enqueues generation job" do
-      sign_in(users(:one))
+    before { sign_in(ivan) }
 
+    it "creates export and enqueues generation job" do
       expect(OperationExportJob).to receive(:perform_later).with(kind_of(Integer))
 
       expect do
@@ -62,7 +66,7 @@ RSpec.describe "OperationExports", type: :request do
       export = OperationExport.order(:created_at).last
 
       expect(response).to redirect_to(operation_exports_path)
-      expect(export.user).to eq(users(:one))
+      expect(export.user).to eq(ivan)
       expect(export).to be_pending
       expect(export.period_from.to_date).to eq(Date.yesterday)
       expect(export.period_to.to_date).to eq(Date.current)
@@ -71,47 +75,49 @@ RSpec.describe "OperationExports", type: :request do
 
   describe "GET /operation_exports/:id" do
     it "redirects guest to sign in page" do
-      export = completed_export(user: users(:one))
+      export = completed_export(user: ivan)
 
       get operation_export_path(export)
 
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "downloads completed export for current user" do
-      export = completed_export(user: users(:one), body: "id,amount\n1,100\n")
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      get operation_export_path(export)
+      it "downloads completed export for current user" do
+        export = completed_export(user: ivan, body: "id,amount\n1,100\n")
 
-      expect(response).to have_http_status(:ok)
-      expect(response.headers["Content-Disposition"]).to include("attachment")
-      expect(response.headers["Content-Disposition"]).to include("operations.csv")
-      expect(response.body).to eq("id,amount\n1,100\n")
-    end
+        get operation_export_path(export)
 
-    it "does not allow access to another user's export" do
-      export = completed_export(user: users(:two))
-      sign_in(users(:one))
+        expect(response).to have_http_status(:ok)
+        expect(response.headers["Content-Disposition"]).to include("attachment")
+        expect(response.headers["Content-Disposition"]).to include("operations.csv")
+        expect(response.body).to eq("id,amount\n1,100\n")
+      end
 
-      get operation_export_path(export)
+      it "does not allow access to another user's export" do
+        export = completed_export(user: petr)
 
-      expect(response).to have_http_status(:not_found)
-    end
+        get operation_export_path(export)
 
-    it "does not download pending export" do
-      export = OperationExport.create!(user: users(:one))
-      sign_in(users(:one))
+        expect(response).to have_http_status(:not_found)
+      end
 
-      get operation_export_path(export)
+      it "does not download pending export" do
+        export = FactoryBot.create(:operation_export, user: ivan)
 
-      expect(response).to redirect_to(operation_exports_path)
-      expect(flash[:alert]).to eq(I18n.t("operation_exports.show.not_ready"))
+        get operation_export_path(export)
+
+        expect(response).to redirect_to(operation_exports_path)
+        expect(flash[:alert]).to eq(I18n.t("operation_exports.show.not_ready"))
+      end
     end
   end
 
   def completed_export(user:, body: "csv")
-    OperationExport.create!(
+    FactoryBot.create(
+      :operation_export,
       user: user,
       status: :completed,
       completed_at: Time.current
@@ -125,8 +131,9 @@ RSpec.describe "OperationExports", type: :request do
   end
 
   def create_failed_export(error_message:, created_at:)
-    OperationExport.create!(
-      user: users(:one),
+    FactoryBot.create(
+      :operation_export,
+      user: ivan,
       status: :failed,
       trigger_type: :manual,
       report_type: :operations_history,

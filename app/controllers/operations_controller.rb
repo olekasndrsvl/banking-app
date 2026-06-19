@@ -30,7 +30,7 @@ class OperationsController < ApplicationController
     @operation = e.record
     @user_accounts = current_user.bank_accounts.where.not(id: @bank_account.id)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
-    render :new, status: :unprocessable_entity
+    render :new, status: :unprocessable_content
   end
 
   def show
@@ -182,7 +182,7 @@ class OperationsController < ApplicationController
     @operation = @bank_account.outgoing_operations.new(operation_params.except(:destination_account_id))
     @user_accounts = current_user.bank_accounts.where.not(id: @bank_account.id)
     flash.now[:alert] = message
-    render :new, status: :unprocessable_entity
+    render :new, status: :unprocessable_content
   end
 
   def create_transfer

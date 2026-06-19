@@ -1,6 +1,25 @@
 require "rails_helper"
 
 RSpec.describe "Users", type: :request do
+  let(:ivan) do
+    FactoryBot.create(
+      :user,
+      name: "Ivan Ivanov",
+      address: "Moscow",
+      email: "ivan@example.com",
+      phone_number: "79000000001"
+    )
+  end
+  let(:petr) do
+    FactoryBot.create(
+      :user,
+      name: "Petr Petrov",
+      address: "Saint Petersburg",
+      email: "petr@example.com",
+      phone_number: "79000000002"
+    )
+  end
+
   describe "GET /sign_up" do
     it "renders registration form" do
       get sign_up_path
@@ -23,108 +42,112 @@ RSpec.describe "Users", type: :request do
         post sign_up_path, params: { user: valid_user_params.merge(email: "wrong-email") }
       end.not_to change(User, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "redirects authenticated user without creating new user" do
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      expect do
-        post sign_up_path, params: { user: valid_user_params }
-      end.not_to change(User, :count)
+      it "redirects without creating new user" do
+        expect do
+          post sign_up_path, params: { user: valid_user_params }
+        end.not_to change(User, :count)
 
-      expect(response).to redirect_to(bank_accounts_path)
+        expect(response).to redirect_to(bank_accounts_path)
+      end
     end
   end
 
   describe "GET /users/:id" do
     it "redirects guest to sign in page" do
-      get user_path(users(:one))
+      get user_path(ivan)
 
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "renders current user profile" do
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      get user_path(users(:two))
+      it "renders current user profile" do
+        get user_path(petr)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(users(:one).name)
-      expect(response.body).not_to include(users(:two).name)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(ivan.name)
+        expect(response.body).not_to include(petr.name)
+      end
     end
   end
 
   describe "GET /users/:id/edit" do
     it "redirects guest to sign in page" do
-      get edit_user_path(users(:one))
+      get edit_user_path(ivan)
 
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "renders edit form for current user" do
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      get edit_user_path(users(:two))
+      it "renders edit form for current user" do
+        get edit_user_path(petr)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(users(:one).email)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(ivan.email)
+      end
     end
   end
 
   describe "PATCH /users/:id" do
-    it "updates current user and ignores id from params" do
-      sign_in(users(:one))
+    before { sign_in(ivan) }
 
-      patch user_path(users(:two)), params: {
+    it "updates current user and ignores id from params" do
+      patch user_path(petr), params: {
         user: {
           name: "Updated Ivan",
           address: "Updated Address",
-          phone_number: users(:one).phone_number,
-          email: users(:one).email
+          phone_number: ivan.phone_number,
+          email: ivan.email
         }
       }
 
-      expect(response).to redirect_to(user_path(users(:one)))
-      expect(users(:one).reload.name).to eq("Updated Ivan")
-      expect(users(:two).reload.name).to eq("Petr Petrov")
+      expect(response).to redirect_to(user_path(ivan))
+      expect(ivan.reload.name).to eq("Updated Ivan")
+      expect(petr.reload.name).to eq("Petr Petrov")
     end
 
     it "does not require password when password params are blank" do
-      sign_in(users(:one))
-
-      patch user_path(users(:one)), params: {
+      patch user_path(ivan), params: {
         user: valid_update_params.merge(password: "", password_confirmation: "")
       }
 
-      expect(response).to redirect_to(user_path(users(:one)))
-      expect(users(:one).reload.name).to eq("Ivan Without Password Change")
+      expect(response).to redirect_to(user_path(ivan))
+      expect(ivan.reload.name).to eq("Ivan Without Password Change")
     end
 
     it "renders edit form with invalid params" do
-      sign_in(users(:one))
-
-      patch user_path(users(:one)), params: {
+      patch user_path(ivan), params: {
         user: valid_update_params.merge(email: "wrong-email")
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 
   describe "DELETE /users/:id" do
-    it "deactivates current user and ignores id from params" do
-      sign_in(users(:one))
+    context "when user is authenticated" do
+      before { sign_in(ivan) }
 
-      delete user_path(users(:two))
+      it "deactivates current user and ignores id from params" do
+        delete user_path(petr)
 
-      expect(response).to redirect_to(root_path)
-      expect(users(:one).reload.status).to eq("inactive")
-      expect(users(:two).reload.status).to eq("active")
+        expect(response).to redirect_to(root_path)
+        expect(ivan.reload.status).to eq("inactive")
+        expect(petr.reload.status).to eq("active")
+      end
     end
 
     it "redirects guest to sign in page" do
-      delete user_path(users(:one))
+      delete user_path(ivan)
 
       expect(response).to redirect_to(new_session_path)
     end
@@ -144,9 +167,9 @@ RSpec.describe "Users", type: :request do
   def valid_update_params
     {
       name: "Ivan Without Password Change",
-      address: users(:one).address,
-      phone_number: users(:one).phone_number,
-      email: users(:one).email
+      address: ivan.address,
+      phone_number: ivan.phone_number,
+      email: ivan.email
     }
   end
 end
