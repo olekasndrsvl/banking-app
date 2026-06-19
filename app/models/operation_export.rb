@@ -11,8 +11,7 @@ class OperationExport < ApplicationRecord
   }
 
   enum :trigger_type, {
-    manual: "manual",
-    scheduled: "scheduled"
+    manual: "manual"
   }
 
   enum :report_type, {

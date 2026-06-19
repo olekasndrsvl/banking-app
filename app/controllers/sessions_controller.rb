@@ -18,6 +18,7 @@ class SessionsController < ApplicationController
     end
 
     if user.active?
+      reset_session
       session[:user_id] = user.id
       redirect_to bank_accounts_path
     else
@@ -27,7 +28,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
-    session[:user_id] = nil
+    reset_session
     redirect_to root_path, notice: t("sessions.destroy.logged_out")
   end
 

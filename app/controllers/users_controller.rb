@@ -12,6 +12,7 @@ class UsersController < ApplicationController
     @user = User.new(user_params)
 
     if @user.save
+      reset_session
       session[:user_id] = @user.id
       redirect_to bank_accounts_path, notice: t("users.create.register_success")
     else
@@ -39,7 +40,7 @@ class UsersController < ApplicationController
 
   def destroy
     current_user.update!(status: "inactive")
-    session[:user_id] = nil
+    reset_session
     redirect_to root_path
   end
 
