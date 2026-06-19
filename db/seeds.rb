@@ -1,5 +1,5 @@
 require "factory_bot_rails"
-
+# faker + factoryBot использую по настоятельной рекомендации ментора
 SEEDS_EXECUTED_KEY = "seeds_executed"
 DEMO_PASSWORD = "password"
 DEMO_USERS = [
