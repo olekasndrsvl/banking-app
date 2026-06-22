@@ -151,3 +151,5 @@ bundle exec rubocop
 ./bin/rails db:test:prepare
 bundle exec rspec
 ```
+
+[Ссылка на видео с демонстрацией](https://youtu.be/sy8O-QozYIo)
