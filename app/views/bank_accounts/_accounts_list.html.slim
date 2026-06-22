@@ -6,4 +6,5 @@
 - else
   .text-center.py-5
     p.text-muted.mb-3= t("bank_accounts.index.empty")
-    = link_to t("bank_accounts.index.open_first_account"), new_bank_account_path, class: "btn btn-primary rounded-3"
+    = link_to t("bank_accounts.index.open_first_account"), new_bank_account_path, class: "btn btn-primary rounded-3", data: { turbo_frame: "_top" }
+
