@@ -10,7 +10,6 @@ x-rails-prod-env: &rails-prod-env
   DATABASE_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
   DATABASE_NAME: ${DATABASE_NAME:-bank_app_production}
   CACHE_DATABASE_NAME: ${CACHE_DATABASE_NAME:-bank_app_production_cache}
-  CABLE_DATABASE_NAME: ${CABLE_DATABASE_NAME:-bank_app_production_cable}
   APP_HOST: ${APP_HOST:?APP_HOST is required}
   MAIL_FROM: ${MAIL_FROM:?MAIL_FROM is required}
   MAIL_FROM_NAME: ${MAIL_FROM_NAME:-FPI Bank}
@@ -42,7 +41,6 @@ services:
     <<: *rails-prod-app
     command: >
       sh -c "./bin/rails db:prepare &&
-      ./bin/rails db:migrate:cable &&
       ./bin/rails db:migrate:cache &&
       (./bin/rails runner \"exit(User.where.not(email: BankAccount::SYSTEM_USER_EMAIL).exists? ? 0 : 1)\"
       || ./bin/rails db:seed)"

@@ -46,7 +46,6 @@ cp .env.production.example .env.production
 | `DATABASE_PASSWORD` | Пароль PostgreSQL. |
 | `DATABASE_NAME` | Основная production-база. |
 | `CACHE_DATABASE_NAME` | База Solid Cache. |
-| `CABLE_DATABASE_NAME` | База Solid Cable. |
 | `RAILS_MASTER_KEY` | Ключ для Rails credentials, если они используются в окружении. |
 | `SECRET_KEY_BASE` | Rails secret key base для production. |
 
@@ -54,7 +53,6 @@ cp .env.production.example .env.production
 
 ```text
 bank_app_development
-bank_app_development_cable
 bank_app_test
 ```
 

@@ -92,8 +92,10 @@ module Operations
         operation
       end
 
-      [ operation.source_account, operation.destination_account ].uniq(&:id).each do |bank_account|
-        broadcast_account_update(bank_account)
+      if notify
+        [ operation.source_account, operation.destination_account ].uniq(&:id).each do |bank_account|
+          broadcast_account_update(bank_account)
+        end
       end
       notify_operation_created(operation) if notify
       operation

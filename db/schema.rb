@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_02_205000) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_25_121500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_02_205000) do
     t.index ["source_account_id", "operation_type"], name: "idx_operations_source_type"
     t.index ["source_account_id", "performed_at", "created_at"], name: "idx_operations_source_performed_created"
     t.index ["source_account_id"], name: "index_operations_on_source_account_id"
+  end
+
+  create_table "solid_cable_messages", force: :cascade do |t|
+    t.binary "channel", null: false
+    t.bigint "channel_hash", null: false
+    t.datetime "created_at", null: false
+    t.binary "payload", null: false
+    t.index ["channel"], name: "index_solid_cable_messages_on_channel"
+    t.index ["channel_hash"], name: "index_solid_cable_messages_on_channel_hash"
+    t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
   end
 
   create_table "users", force: :cascade do |t|
